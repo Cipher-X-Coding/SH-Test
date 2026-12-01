@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>عارضه‌یابی گلوگاه‌های فروش | آکادمی کسب و کار شهمیر حبیبی</title>
+<link rel="icon" id="favicon" href="/logo.png">
+<style>
+  /* ============ فونت دانا / وزیرمتن ============ */
+  @font-face{ font-family:'Dana'; src:url('/fonts/Vazirmatn-Regular.ttf') format('truetype'), url('fonts/Dana-Regular.woff') format('woff'); font-weight:400; font-display:swap; }
+  @font-face{ font-family:'Dana'; src:url('/fonts/Vazirmatn-Bold.ttf') format('truetype'), url('fonts/Dana-Bold.woff') format('woff'); font-weight:700; font-display:swap; }
+
+  :root{
+    --bg:#0a0a0c; --card:#141417; --card2:#1a1a1e; --line:#2a2a30;
+    --gold:#d4af37; --gold2:#f0d98c; --gold-dark:#a8842a;
+    --ink:#f5f1e3; --muted:#a8a29e;
+    --red:#f87171; --amber:#fbbf24; --green:#4ade80;
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Dana','Vazirmatn',Tahoma,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 16px 60px}
+
+  /* ================= انیمیشن‌های پایه ================= */
+  @keyframes fadeUp{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:none}}
+  @keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  @keyframes popIn{0%{opacity:0; transform:scale(.85)} 70%{transform:scale(1.05)} 100%{opacity:1; transform:scale(1)}}
+  @keyframes floaty{0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)}}
+  @keyframes shine{0%{right:-90px} 55%,100%{right:115%}}
+  @keyframes shimmer{0%{transform:translateX(130%)} 100%{transform:translateX(-130%)}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.28)} 50%{box-shadow:0 0 26px 5px rgba(212,175,55,.28)}}
+  @keyframes ringDraw{from{stroke-dashoffset:163.4} to{stroke-dashoffset:var(--off,163.4)}}
+  @keyframes checkCircle{from{stroke-dashoffset:239} to{stroke-dashoffset:0}}
+  @keyframes checkMark{from{stroke-dashoffset:48} to{stroke-dashoffset:0}}
+  @keyframes chipPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.03)}}
+  @keyframes sweepGold{from{right:-50%} to{right:110%}}
+  @keyframes waveBar{0%,100%{transform:scaleY(.28)} 50%{transform:scaleY(1)}}
+  .fade{animation:fade .5s ease}
+
+  /* افکت گرادیان طلایی عبوری هنگام پاسخ به سوال */
+  .q{position:relative; overflow:hidden}
+  .q.sweep::after{
+    content:""; position:absolute; top:0; bottom:0; width:45%; right:-50%;
+    background:linear-gradient(90deg, transparent, rgba(212,175,55,.30), rgba(240,217,140,.45), rgba(212,175,55,.30), transparent);
+    animation:sweepGold .85s ease; pointer-events:none;
+  }
+
+  /* ---------- هدر ---------- */
+  header.hero{
+    position:relative; overflow:hidden;
+    background:
+      radial-gradient(circle at 15% 30%, rgba(212,175,55,.14) 0 2px, transparent 3px),
+      radial-gradient(circle at 82% 22%, rgba(212,175,55,.11) 0 2px, transparent 3px),
+      radial-gradient(circle at 66% 72%, rgba(212,175,55,.09) 0 2px, transparent 3px),
+      radial-gradient(circle at 28% 82%, rgba(212,175,55,.11) 0 2px, transparent 3px),
+      radial-gradient(ellipse at 50% -20%, rgba(212,175,55,.16), transparent 60%),
+      #050506;
+    background-size:230px 230px, 270px 270px, 250px 250px, 210px 210px, 100% 100%, 100% 100%;
+    border-bottom:1px solid var(--line);
+    padding:34px 18px 30px; text-align:center;
+  }
+  header.hero > *:not(#heroParticles){position:relative; z-index:2}
+  #heroParticles{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1}
+  header.hero img.logo{width:150px; height:150px; object-fit:contain; border-radius:16px; filter:drop-shadow(0 8px 24px rgba(212,175,55,.25)); animation:floaty 4s ease-in-out infinite}
+  header.hero .academy{font-size:13px; letter-spacing:2px; color:var(--gold); margin-top:10px; font-weight:700}
+  header.hero h1{font-size:clamp(22px,5vw,34px); line-height:1.6; margin-top:6px}
+  header.hero h1 span{background:linear-gradient(135deg,var(--gold2),var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  header.hero p{max-width:620px; margin:10px auto 0; color:var(--muted); font-size:14px}
+
+  /* ---------- دکمه شناور موزیک پس‌زمینه ---------- */
+  .music-fab{
+    position:fixed; bottom:20px; left:20px; z-index:90;
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(20,20,23,.92); backdrop-filter:blur(10px);
+    border:1.5px solid rgba(212,175,55,.45); color:var(--gold2);
+    border-radius:999px; padding:9px 15px; cursor:pointer;
+    font-family:inherit; font-size:12.5px; font-weight:700;
+    box-shadow:0 8px 24px rgba(0,0,0,.55); transition:.2s;
+  }
+  .music-fab:hover{border-color:var(--gold); transform:translateY(-2px)}
+  .music-fab .m-bars{display:inline-flex; align-items:flex-end; gap:2px; height:14px}
+  .music-fab .m-bars i{display:block; width:3px; height:100%; background:var(--gold); border-radius:2px; transform:scaleY(.35); transition:.2s}
+  .music-fab.playing .m-bars i{animation:waveBar .9s ease-in-out infinite}
+  .music-fab.playing .m-bars i:nth-child(2){animation-delay:.2s}
+  .music-fab.playing .m-bars i:nth-child(3){animation-delay:.4s}
+
+  /* ---------- لودینگ انیمیشن بین مراحل ---------- */
+  @keyframes loaderBar{from{width:0%} to{width:100%}}
+  @keyframes loaderIconPop{0%{opacity:0; transform:scale(.55) rotate(-8deg)} 65%{opacity:1; transform:scale(1.08) rotate(2deg)} 100%{opacity:1; transform:scale(1) rotate(0)}}
+  .stage-loader{
+    position:fixed; inset:0; z-index:200;
+    background:radial-gradient(circle at 50% 42%, rgba(212,175,55,.16), rgba(5,5,6,.96) 62%);
+    backdrop-filter:blur(14px);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    opacity:0; pointer-events:none; transition:opacity .28s ease;
+  }
+  .stage-loader.show{opacity:1; pointer-events:auto}
+  .sl-card{
+    text-align:center; max-width:420px; width:100%;
+    transform:translateY(16px) scale(.96); transition:transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .stage-loader.show .sl-card{transform:none}
+  .sl-icon{
+    width:92px; height:92px; margin:0 auto 18px; border-radius:26px;
+    background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold-dark));
+    color:#1a1405; font-size:44px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 40px rgba(212,175,55,.42), 0 0 0 8px rgba(212,175,55,.1);
+  }
+  .stage-loader.show .sl-icon{animation:loaderIconPop .55s cubic-bezier(.22,1,.36,1) both}
+  .sl-step{
+    display:inline-block; font-size:13px; font-weight:800; color:var(--gold);
+    background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35);
+    padding:4px 14px; border-radius:999px; margin-bottom:10px;
+  }
+  .sl-title{
+    font-size:clamp(24px,6vw,32px); font-weight:900; line-height:1.45;
+    background:linear-gradient(135deg,#fff6d6,var(--gold2),var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sl-desc{color:var(--muted); font-size:15px; margin-top:6px}
+  .sl-bar{
+    width:180px; height:4px; background:#26262b; border-radius:999px;
+    margin:20px auto 0; overflow:hidden;
+  }
+  .sl-bar > div{
+    height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,var(--gold-dark),var(--gold2));
+  }
+  .stage-loader.show .sl-bar > div{animation:loaderBar .95s cubic-bezier(.4,0,.2,1) forwards}
+
+  /* ---------- صفحه تحلیل هوشمند قبل از نتیجه ---------- */
+  .analyze-overlay{
+    position:fixed; inset:0; z-index:210;
+    background:radial-gradient(circle at 50% 35%, rgba(212,175,55,.18), rgba(5,5,6,.97) 65%);
+    backdrop-filter:blur(16px);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .3s ease;
+  }
+  .analyze-overlay.show{opacity:1; pointer-events:auto}
+  .an-card{
+    max-width:440px; width:100%; background:rgba(20,20,23,.92);
+    border:1.5px solid rgba(212,175,55,.4); border-radius:22px; padding:28px 24px;
+    text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.7);
+  }
+  .an-spinner{
+    width:64px; height:64px; margin:0 auto 16px; border-radius:50%;
+    border:4px solid rgba(212,175,55,.18); border-top-color:var(--gold2);
+    animation:spin .9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .an-title{font-size:20px; font-weight:900; color:var(--gold2); margin-bottom:16px}
+  .an-steps{list-style:none; text-align:right; display:flex; flex-direction:column; gap:10px}
+  .an-steps li{
+    display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted);
+    padding:8px 12px; border-radius:10px; background:rgba(255,255,255,.02);
+    transition:.3s ease;
+  }
+  .an-steps li .an-dot{
+    width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0;
+  }
+  .an-steps li.active{color:var(--gold2); background:rgba(212,175,55,.08)}
+  .an-steps li.active .an-dot{border-color:var(--gold)}
+  .an-steps li.done{color:var(--ink); background:rgba(74,222,128,.08)}
+  .an-steps li.done .an-dot{background:var(--green); border-color:var(--green); color:#052e16; font-weight:900}
+
+  /* ---------- قیف فروش بصری و لایه‌لایه ---------- */
+  .v-funnel{display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:16px}
+  .vf-layer{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:11px 16px; border-radius:12px; font-size:13.5px; font-weight:800;
+    color:#fff; transition:width 1s cubic-bezier(.22,1,.36,1), transform .2s;
+    box-shadow:0 6px 18px rgba(0,0,0,.35); position:relative; overflow:hidden;
+    min-width:210px;
+  }
+  .vf-layer:hover{transform:scale(1.02)}
+  .vf-layer .vf-pct{background:rgba(0,0,0,.35); padding:2px 10px; border-radius:999px; font-size:12.5px}
+
+  /* ---------- پیام شخصی‌سازی و تایپ هوشمند ---------- */
+  .personal-banner{
+    background:linear-gradient(135deg, rgba(212,175,55,.14), rgba(212,175,55,.03));
+    border:1px solid rgba(212,175,55,.35); border-radius:14px;
+    padding:12px 16px; margin-bottom:16px; font-size:15px; font-weight:800; color:var(--gold2);
+    text-align:center;
+  }
+  .typing-cursor::after{content:"|"; color:var(--gold2); margin-right:2px; animation:blink .7s infinite}
+  @keyframes blink{0%,100%{opacity:1} 50%{opacity:0}}
+
+  /* ---------- نوتیفیکیشن اولویت مشاوره + بازه زمانی تماس ---------- */
+  .urgency-banner{
+    display:flex; align-items:center; gap:10px; margin:12px 0;
+    background:linear-gradient(135deg, rgba(251,191,36,.12), rgba(212,175,55,.06));
+    border:1px solid rgba(251,191,36,.4); border-radius:12px;
+    padding:10px 14px; font-size:13.5px; font-weight:700; color:#fde68a;
+  }
+  .time-slots{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px}
+  .t-slot{
+    border:1.5px solid var(--line); background:var(--card2); border-radius:11px;
+    padding:11px 6px; text-align:center; cursor:pointer; font-size:13px; font-weight:700;
+    color:var(--muted); transition:.18s; user-select:none;
+  }
+  .t-slot:hover{border-color:var(--gold); color:var(--gold2)}
+  .t-slot.sel{background:linear-gradient(135deg,var(--gold2),var(--gold)); border-color:var(--gold); color:#1a1405}
+  @media(max-width:640px){ .time-slots{grid-template-columns:1fr} }
+
+  /* ---------- کارت‌ها ---------- */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px; margin-top:20px; position:relative; animation:fadeUp .55s ease both}
+  .card::before{content:""; position:absolute; top:0; right:24px; left:24px; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:.5; border-radius:2px}
+  .card h2{font-size:19px; margin-bottom:8px; color:var(--gold2)}
+  .card h3{font-size:15px; color:var(--gold2); margin:18px 0 8px}
+  .muted{color:var(--muted); font-size:14px}
+
+  /* ---------- معرفی ---------- */
+  .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:14px}
+  .step{background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:14px}
+  .step .num{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold-dark));color:#1a1405;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:8px}
+  .step b{display:block; margin-bottom:4px; font-size:14px}
+  .step p{font-size:12.5px; color:var(--muted)}
+
+  /* لیست ۸ مرحله — حالت نمایشی/اطلاع‌رسانی (نه دکمه) */
+  .funnel-list{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:8px;
+    margin-top:12px; list-style:none;
+  }
+  .funnel-list li{
+    display:flex; align-items:center; gap:9px;
+    background:rgba(255,255,255,.02); border-right:3px solid rgba(212,175,55,.45);
+    border-radius:8px; padding:8px 12px; font-size:13px; color:var(--ink);
+    cursor:default; user-select:none;
+  }
+  .funnel-list li .f-num{color:var(--gold); font-weight:800; font-size:12px; min-width:16px}
+
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px}
+  .field{margin-top:14px}
+  .form-grid .field{margin-top:10px}
+  .field label{display:block; font-weight:700; font-size:14px; margin-bottom:6px}
+  .field label .req{color:var(--gold); margin-right:3px}
+  .field input, .field select{
+    width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px;
+    font-family:inherit; font-size:15px; background:#0f0f12; color:var(--ink); transition:.2s;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+  .field input::placeholder{color:#6b7280}
+
+  /* ---------- لیست کشویی سفارشی نوع کسب‌وکار ---------- */
+  .custom-select{position:relative}
+  .cs-btn{
+    width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px;
+    background:#0f0f12; color:var(--ink); font-family:inherit; font-size:15px;
+    display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:.2s;
+  }
+  .cs-btn:hover{border-color:var(--gold)}
+  .custom-select.open .cs-btn{border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+  .cs-chevron{color:var(--gold); font-size:18px; transition:transform .3s ease; display:inline-block}
+  .custom-select.open .cs-chevron{transform:rotate(180deg)}
+  .cs-menu{
+    position:absolute; top:calc(100% + 8px); right:0; left:0; z-index:60;
+    background:#17171b; border:1.5px solid rgba(212,175,55,.4); border-radius:14px;
+    padding:6px; box-shadow:0 18px 40px rgba(0,0,0,.6);
+    opacity:0; transform:translateY(-8px) scale(.98); transform-origin:top center;
+    pointer-events:none; transition:.22s cubic-bezier(.22,1,.36,1);
+  }
+  .custom-select.open .cs-menu{opacity:1; transform:none; pointer-events:auto}
+  .cs-option{
+    padding:11px 14px; border-radius:10px; cursor:pointer; font-size:14.5px;
+    display:flex; align-items:center; justify-content:space-between; transition:.15s;
+  }
+  .cs-option:hover{background:rgba(212,175,55,.12); color:var(--gold2); transform:translateX(-3px)}
+  .cs-option.sel{background:rgba(212,175,55,.16); color:var(--gold2); font-weight:700}
+  .cs-check{color:var(--gold); opacity:0; transition:.2s}
+  .cs-option.sel .cs-check{opacity:1}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer;
+    font-family:inherit; font-weight:700; font-size:16px; border-radius:14px; padding:14px 28px; transition:.2s; text-decoration:none;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold-dark)); color:#1a1405; box-shadow:0 8px 22px rgba(212,175,55,.3); position:relative; overflow:hidden}
+  .btn-gold::after{content:""; position:absolute; top:0; bottom:0; width:56px; right:-90px; background:linear-gradient(105deg,transparent,rgba(255,255,255,.5),transparent); transform:skewX(-20deg); animation:shine 3.2s ease-in-out infinite; pointer-events:none}
+  .btn-gold:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(212,175,55,.45)}
+  .btn-ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold2)}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+  .btn-block{width:100%}
+
+  /* ---------- پرسشنامه ---------- */
+  .progress-wrap{margin-top:20px}
+  .progress-meta{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:8px}
+  .progress{height:10px; background:#222226; border-radius:999px; overflow:hidden}
+  .progress > div{height:100%; background:linear-gradient(90deg,var(--gold-dark),var(--gold2)); border-radius:999px; transition:width .4s ease; position:relative; overflow:hidden}
+  .progress > div::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation:shimmer 1.8s infinite}
+  .stage-head{display:flex; align-items:center; gap:14px; margin:22px 0 4px}
+  .stage-icon{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--gold2),var(--gold-dark));color:#1a1405;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0; animation:floaty 3.5s ease-in-out infinite; box-shadow:0 8px 20px rgba(212,175,55,.3)}
+  .stage-head h2{font-size:20px; color:var(--ink)}
+  .stage-head .muted{font-size:13px}
+  .q{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:16px; margin-top:12px; transition:.25s ease; animation:fadeUp .45s ease both}
+  .q.answered{border-color:var(--gold); background:rgba(212,175,55,.05)}
+  .q .qtext{font-weight:700; font-size:15px; margin-bottom:12px}
+  .q .qtext small{color:var(--muted); font-weight:400; font-size:12.5px; display:block; margin-top:2px}
+  .opts{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .opt{
+    border:1.5px solid var(--line); background:var(--card2); border-radius:12px; padding:13px 6px; min-height:48px;
+    display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer;
+    font-size:14px; font-weight:700; color:var(--muted); transition:.15s ease; user-select:none;
+  }
+  .opt:hover{border-color:var(--gold); color:var(--gold2); transform:scale(1.03)}
+  .opt:active{transform:scale(.96)}
+  .opt.sel{background:linear-gradient(135deg,var(--gold2),var(--gold)); border-color:var(--gold); color:#1a1405; box-shadow:0 4px 14px rgba(212,175,55,.35); animation:popIn .3s ease}
+
+  /* ---------- انتخاب کانال‌های ارتباطی ---------- */
+  .ch-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px}
+  .ch-item{
+    border:1.5px solid var(--line); background:var(--card2); border-radius:14px; padding:12px 8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
+    cursor:pointer; transition:.18s ease; user-select:none; color:var(--muted); font-size:13px; font-weight:700;
+  }
+  .ch-item svg{width:28px; height:28px; transition:.2s}
+  .ch-item:hover{border-color:var(--gold); color:var(--gold2); transform:translateY(-2px)}
+  .ch-item.sel{
+    background:linear-gradient(145deg,rgba(240,217,140,.22),rgba(212,175,55,.1));
+    border-color:var(--gold); color:var(--gold2);
+    box-shadow:0 4px 16px rgba(212,175,55,.25); animation:popIn .28s ease;
+  }
+
+  .nav-row{display:flex; gap:12px; margin-top:24px}
+  .nav-row .btn{flex:1}
+
+  /* ---------- نتایج ---------- */
+  .score-hero{display:grid; grid-template-columns:200px 1fr; gap:22px; align-items:center}
+  .gauge{position:relative; width:190px; height:190px; margin:0 auto; animation:pulseGlow 3s ease-in-out infinite; border-radius:50%}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .gauge .val b{font-size:44px; color:var(--gold2); line-height:1}
+  .gauge .val span{font-size:12px; color:var(--muted)}
+  .verdict{font-size:21px; font-weight:800; color:var(--ink); margin-bottom:6px}
+  .verdict-tag{display:inline-block; padding:4px 14px; border-radius:999px; font-size:13px; font-weight:800; margin-bottom:10px}
+  .tag-crit{background:rgba(248,113,113,.15); color:var(--red); border:1px solid rgba(248,113,113,.4)}
+  .tag-warn{background:rgba(251,191,36,.12); color:var(--amber); border:1px solid rgba(251,191,36,.4)}
+  .tag-ok{background:rgba(74,222,128,.12); color:var(--green); border:1px solid rgba(74,222,128,.4)}
+
+  .charts{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  canvas#radar{width:100%; max-width:380px; display:block; margin:0 auto}
+  .bar-row{display:flex; align-items:center; gap:10px; margin:11px 0; font-size:13px}
+  .bar-row .lbl{width:118px; flex-shrink:0; font-weight:700}
+  .bar-row .track{flex:1; height:18px; background:#222226; border-radius:999px; overflow:hidden; box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+  .bar-row .fill{height:100%; border-radius:999px; transition:width 1s cubic-bezier(.22,1,.36,1); position:relative; overflow:hidden}
+  .bar-row .fill::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation:shimmer 2s infinite}
+  .bar-row .pct{width:46px; text-align:left; font-weight:800; color:var(--gold2)}
+
+  /* ---------- کارت‌های گلوگاه ---------- */
+  .bottleneck{
+    border:1.5px solid var(--line); border-radius:20px; padding:20px; margin-top:16px;
+    background:linear-gradient(160deg,var(--card2),#101013);
+    position:relative; overflow:hidden;
+    animation:fadeUp .6s ease both;
+    transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .bottleneck::before{content:""; position:absolute; top:0; bottom:0; right:0; width:6px; background:var(--red)}
+  .bottleneck.warn::before{background:var(--amber)}
+  .bottleneck.ok::before{background:var(--green)}
+  .bottleneck:hover{transform:translateY(-4px); border-color:rgba(212,175,55,.5); box-shadow:0 16px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(212,175,55,.15)}
+  .b-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .b-rank{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--gold2),var(--gold-dark)); color:#1a1405; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; box-shadow:0 4px 12px rgba(212,175,55,.35)}
+  .b-icon{width:52px; height:52px; border-radius:16px; background:rgba(212,175,55,.1); border:1px solid rgba(212,175,55,.35); display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0}
+  .b-title{flex:1; min-width:140px}
+  .b-title h3{margin:0 0 4px; font-size:17px; color:var(--ink)}
+  .sev{display:inline-block; font-size:12px; font-weight:800; padding:3px 12px; border-radius:999px}
+  .sev-crit{background:rgba(248,113,113,.15); color:var(--red)}
+  .sev-warn{background:rgba(251,191,36,.12); color:var(--amber)}
+  .sev-ok{background:rgba(74,222,128,.12); color:var(--green)}
+  .b-ring{position:relative; width:62px; height:62px; flex-shrink:0}
+  .b-ring svg{transform:rotate(-90deg)}
+  .b-ring .ring-bg{stroke:#26262b}
+  .b-ring .ring-fg{stroke:var(--gold); stroke-linecap:round; stroke-dasharray:163.4; animation:ringDraw 1.1s ease both}
+  .b-ring span{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:var(--gold2)}
+  .bottleneck .diag{font-size:14px; margin:12px 0}
+  .bottleneck ul{list-style:none; margin:6px 0 0 2px; font-size:13.5px}
+  .bottleneck li{position:relative; padding-right:18px; margin:5px 0}
+  .bottleneck li::before{content:"◆"; position:absolute; right:0; top:4px; color:var(--gold); font-size:9px}
+  .bottleneck .causes{background:rgba(248,113,113,.06); border:1px solid rgba(248,113,113,.25); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:13.5px}
+  .bottleneck .fixes{background:rgba(212,175,55,.06); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:12px 14px; margin-top:10px; font-size:13.5px}
+  .bottleneck .causes b, .bottleneck .fixes b{display:block; margin-bottom:4px; color:var(--gold2)}
+
+  /* ---------- پلیر ویس گزارش (طراحی طلایی و انیمیشن‌دار) ---------- */
+  .voice-card{
+    background:linear-gradient(145deg, #1b1710, #131317 55%, #191610);
+    border:1.5px solid rgba(212,175,55,.45);
+    box-shadow:0 16px 38px rgba(0,0,0,.55), 0 0 30px rgba(212,175,55,.08);
+  }
+  .voice-player{
+    display:flex; align-items:center; gap:16px; margin-top:14px;
+    background:rgba(10,10,12,.7); border:1px solid rgba(212,175,55,.28);
+    border-radius:16px; padding:16px;
+  }
+  .vp-btn{
+    width:58px; height:58px; border-radius:50%; border:none; cursor:pointer; flex-shrink:0;
+    background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,var(--gold-dark));
+    color:#1a1405; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 22px rgba(212,175,55,.4); transition:.2s;
+  }
+  .vp-btn:hover{transform:scale(1.07)}
+  .vp-btn.playing{animation:pulseGlow 2s ease-in-out infinite}
+  .vp-body{flex:1; min-width:0}
+  .vp-wave{display:flex; align-items:center; gap:4px; height:30px; margin-bottom:8px}
+  .vp-wave span{
+    flex:1; max-width:6px; height:100%; border-radius:999px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold-dark));
+    transform:scaleY(.25); opacity:.45; transition:.2s;
+  }
+  .voice-player.playing .vp-wave span{opacity:1; animation:waveBar 1s ease-in-out infinite}
+  .vp-progress{
+    width:100%; height:7px; background:#26262b; border-radius:999px; cursor:pointer; overflow:hidden; position:relative;
+  }
+  .vp-progress > div{height:100%; width:0%; background:linear-gradient(90deg,var(--gold-dark),var(--gold2)); border-radius:999px; transition:width .1s linear}
+  .vp-time{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:6px; direction:ltr}
+
+  /* ---------- فرم مشاوره و اینستاگرام ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0}
+  .chip{background:rgba(212,175,55,.08); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:7px 16px; font-size:13px; animation:chipPulse 2.8s ease-in-out infinite}
+  .chip b{color:var(--gold2)}
+  .form-error{background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.4); color:var(--red); border-radius:12px; padding:10px 14px; font-size:13.5px; margin-top:14px}
+
+  .insta-box{
+    margin-top:20px; text-align:center;
+  }
+  .insta-link{
+    display:inline-flex; align-items:center; gap:12px; text-decoration:none;
+    background:linear-gradient(135deg, rgba(212,175,55,.12), rgba(240,217,140,.04));
+    border:1.5px solid rgba(212,175,55,.4); border-radius:16px;
+    padding:12px 24px; color:var(--gold2); font-weight:700; font-size:14.5px;
+    transition:.25s ease;
+  }
+  .insta-link:hover{transform:translateY(-3px); border-color:var(--gold); box-shadow:0 10px 26px rgba(212,175,55,.22)}
+  .insta-icon{
+    width:38px; height:38px; border-radius:12px;
+    background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+    display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0;
+  }
+
+  /* ---------- صفحه موفقیت و ویدیوی دوره ---------- */
+  .success-box{text-align:center; padding:14px 10px}
+  .check-svg{margin:0 auto 14px; display:block; filter:drop-shadow(0 8px 20px rgba(212,175,55,.4))}
+  .ck-circle{stroke-dasharray:239; stroke-dashoffset:239; animation:checkCircle .7s ease forwards}
+  .ck-mark{stroke-dasharray:48; stroke-dashoffset:48; animation:checkMark .45s .55s ease forwards}
+  .success-box h2{font-size:22px; color:var(--gold2); margin-bottom:8px}
+  .video-wrap{
+    margin-top:22px; background:#09090b; border:1.5px solid rgba(212,175,55,.4);
+    border-radius:18px; overflow:hidden; box-shadow:0 16px 38px rgba(0,0,0,.6);
+  }
+  .video-wrap video{width:100%; max-height:480px; display:block; background:#000}
+  .video-cap{padding:14px 18px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
+  .video-cap b{color:var(--gold2); font-size:15px}
+
+  .actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:24px}
+  .actions .btn{flex:1; min-width:160px}
+  .hidden{display:none !important}
+  footer{text-align:center; color:var(--muted); font-size:12.5px; margin-top:36px}
+  footer .gold{color:var(--gold)}
+
+  /* ---------- موبایل ---------- */
+  @media(max-width:760px){
+    .charts{grid-template-columns:1fr}
+    .score-hero{grid-template-columns:1fr; text-align:center}
+    .bar-row .lbl{width:96px; font-size:12px}
+    .form-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    body{font-size:16px; line-height:1.95}
+    .wrap{padding:0 12px 72px}
+    header.hero{padding:26px 14px 24px}
+    header.hero img.logo{width:118px; height:118px}
+    header.hero .academy{font-size:14px}
+    header.hero h1{font-size:25px}
+    header.hero p{font-size:15.5px; line-height:1.9}
+    .card{padding:18px 16px}
+    .card h2{font-size:20px}
+    .card h3{font-size:17px}
+    .muted{font-size:15.5px; line-height:1.85}
+    .step b{font-size:16px}
+    .step p{font-size:14.5px; line-height:1.8}
+    .funnel-list{grid-template-columns:1fr; gap:8px}
+    .funnel-list li{font-size:15px; padding:10px 14px}
+    .funnel-list li .f-num{font-size:14px}
+    .field label{font-size:15.5px}
+    .field input, .field select, .cs-btn{font-size:16px; padding:14px}
+    .cs-option{font-size:15.5px; padding:12px 14px}
+    .progress-meta{font-size:14.5px}
+    .stage-head h2{font-size:21px}
+    .stage-head .muted{font-size:15px}
+    .q{padding:16px 14px}
+    .q .qtext{font-size:16.5px; line-height:1.8}
+    .q .qtext small{font-size:14px; margin-top:4px}
+    .opts{gap:8px}
+    .opt{font-size:15.5px; padding:14px 6px; min-height:52px}
+    .ch-grid{grid-template-columns:repeat(3,1fr); gap:8px}
+    .ch-item{font-size:14.5px; padding:12px 6px}
+    .nav-row{
+      position:sticky; bottom:10px; z-index:50;
+      background:rgba(10,10,12,.94); backdrop-filter:blur(10px);
+      border:1px solid var(--line); border-radius:16px; padding:10px;
+    }
+    .btn{padding:15px 18px; font-size:16.5px}
+    .gauge{width:176px; height:176px}
+    .gauge svg{width:176px; height:176px}
+    .gauge .val span{font-size:13.5px}
+    .verdict{font-size:21px}
+    .verdict-tag{font-size:14.5px}
+    .bar-row{font-size:14.5px}
+    .bar-row .lbl{width:112px; font-size:14px}
+    .bar-row .pct{font-size:14.5px}
+    .bottleneck{padding:16px}
+    .b-title h3{font-size:18px}
+    .sev{font-size:13.5px}
+    .bottleneck .diag{font-size:15.5px; line-height:1.9}
+    .bottleneck ul{font-size:15px}
+    .bottleneck .causes, .bottleneck .fixes{font-size:15px; line-height:1.85; padding:14px}
+    .chip{font-size:14.5px; padding:8px 14px}
+    .form-error{font-size:15px}
+    .insta-link{font-size:15.5px; padding:13px 18px}
+    .music-fab{bottom:82px; left:12px; padding:9px 14px; font-size:13.5px}
+    footer{font-size:13.5px}
+  }
+
+  @media print{
+    body{background:#fff; color:#000}
+    header.hero{background:#fff; border-bottom:2px solid #d4af37}
+    header.hero p, header.hero .academy{color:#555}
+    .card{background:#fff; border:1px solid #ccc; box-shadow:none; break-inside:avoid}
+    .card::before{display:none}
+    .card h2, .card h3, .verdict, .gauge .val b{color:#000}
+    .muted{color:#555}
+    .bottleneck, .q, .step{background:#fff}
+    .actions, .nav-row, #consultCard, #voiceCard, .insta-box, .music-fab, .no-print{display:none !important}
+    .btn{display:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="heroParticles" aria-hidden="true"></canvas>
+  <img class="logo" id="siteLogo" src="/logo.png" alt="لوگوی آکادمی کسب و کار شهمیر حبیبی">
+  <div class="academy">آکادمی کسب و کار شهمیر حبیبی</div>
+  <h1>عارضه‌یابی <span>گلوگاه‌های فروش</span></h1>
+  <p>عواملی که مانع از فروش پرسود می‌شوند را با تکنیک عارضه‌یابی در کسب‌وکار شناسایی کنید و برای رفع آن‌ها مشاوره بگیرید.</p>
+</header>
+
+<!-- موزیک ملایم پس‌زمینه -->
+<audio id="bgMusic" loop preload="none"></audio>
+<button type="button" class="music-fab hidden no-print" id="musicFab" onclick="toggleMusic()">
+  <span class="m-bars"><i></i><i></i><i></i></span>
+  <span id="musicFabLabel">موزیک پس‌زمینه</span>
+</button>
+
+<!-- لودینگ انیمیشن بین مراحل -->
+<div class="stage-loader no-print" id="stageLoader" aria-hidden="true">
+  <div class="sl-card">
+    <div class="sl-icon" id="slIcon">🎯</div>
+    <div class="sl-step" id="slStep">مرحله ۱ از ۸</div>
+    <div class="sl-title" id="slTitle">جذب مشتری</div>
+    <div class="sl-desc" id="slDesc">آیا مشتری درست را پیدا می‌کنید؟</div>
+    <div class="sl-bar"><div id="slBarFill"></div></div>
+  </div>
+</div>
+
+<!-- صفحه تحلیل هوشمند قبل از نمایش نتیجه -->
+<div class="analyze-overlay no-print" id="analyzeOverlay" aria-hidden="true">
+  <div class="an-card">
+    <div class="an-spinner"></div>
+    <div class="an-title" id="anTitle">در حال تحلیل هوشمند قیف فروش...</div>
+    <ul class="an-steps" id="anSteps">
+      <li id="anS1"><span class="an-dot">۱</span><span>تحلیل پاسخ‌های ۸ مرحله قیف فروش</span></li>
+      <li id="anS2"><span class="an-dot">۲</span><span>شناسایی دقیق گلوگاه‌ها و نقاط نشت درآمد</span></li>
+      <li id="anS3"><span class="an-dot">۳</span><span>محاسبه‌ی امتیاز کل سلامت فروش</span></li>
+      <li id="anS4"><span class="an-dot">۴</span><span id="anS4Text">آماده‌سازی گزارش اختصاصی شما</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ صفحه معرفی ============ -->
+  <section id="introScreen" class="fade">
+    <div class="card">
+      <h2 style="margin-top:0">🛤️ آنالیز ۸ مرحله فروش در سازمان شما که باهم بررسی می‌کنیم:</h2>
+      <ul class="funnel-list">
+        <li><span class="f-num">۱.</span><span>🎯 جذب مشتری</span></li>
+        <li><span class="f-num">۲.</span><span>🧲 تولید سرنخ</span></li>
+        <li><span class="f-num">۳.</span><span>🌱 پرورش سرنخ</span></li>
+        <li><span class="f-num">۴.</span><span>📄 ارائه پیشنهاد</span></li>
+        <li><span class="f-num">۵.</span><span>🤝 مذاکره و بستن</span></li>
+        <li><span class="f-num">۶.</span><span>🚚 تحویل و رضایت</span></li>
+        <li><span class="f-num">۷.</span><span>🔁 فروش مجدد</span></li>
+        <li><span class="f-num">۸.</span><span>💰 سودآوری</span></li>
+      </ul>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="uName">👤 نام و نام خانوادگی <span class="req">*</span></label>
+          <input type="text" id="uName" placeholder="مثلاً: علی رضایی" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="uPhone">📱 شماره تماس <span class="req">*</span></label>
+          <input type="tel" id="uPhone" placeholder="09123456789" inputmode="numeric" autocomplete="tel" dir="ltr" style="text-align:left" required>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="bizName">🏢 نام کسب‌وکار شما <span class="req">*</span></label>
+          <input type="text" id="bizName" placeholder="مثلاً: فروشگاه اینترنتی آوا" required>
+        </div>
+        <div class="field">
+          <label>نوع کسب‌وکار</label>
+          <div class="custom-select" id="bizTypeSelect">
+            <button type="button" class="cs-btn" onclick="toggleSelect(event)">
+              <span id="bizTypeLabel">محصول فیزیکی</span>
+              <span class="cs-chevron">▾</span>
+            </button>
+            <div class="cs-menu">
+              <div class="cs-option sel" data-value="محصول فیزیکی" onclick="pickBizType(this)">محصول فیزیکی<span class="cs-check">✓</span></div>
+              <div class="cs-option" data-value="خدمات" onclick="pickBizType(this)">خدمات<span class="cs-check">✓</span></div>
+              <div class="cs-option" data-value="محصول دیجیتال / آنلاین" onclick="pickBizType(this)">محصول دیجیتال / آنلاین<span class="cs-check">✓</span></div>
+              <div class="cs-option" data-value="B2B (فروش سازمانی)" onclick="pickBizType(this)">B2B — فروش سازمانی<span class="cs-check">✓</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="form-error hidden" id="introError"></p>
+
+      <div style="margin-top:22px">
+        <button class="btn btn-gold btn-block" onclick="startQuiz()">شروع عارضه‌یابی ←</button>
+        <p class="muted" style="text-align:center; margin-top:10px; font-size:12px">اطلاعات شما نزد آکادمی کسب و کار شهمیر حبیبی محفوظ است.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ صفحه پرسشنامه ============ -->
+  <section id="quizScreen" class="hidden fade">
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="progLabel">مرحله ۱ از ۸</span><span id="progPct">۰٪</span></div>
+      <div class="progress"><div id="progFill" style="width:0%"></div></div>
+    </div>
+    <div id="stageBox"></div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="prevBtn" onclick="prevStage()">← قبلی</button>
+      <button class="btn btn-gold" id="nextBtn" onclick="nextStage()" disabled>بعدی →</button>
+    </div>
+  </section>
+
+  <!-- ============ صفحه نتایج ============ -->
+  <section id="resultScreen" class="hidden fade">
+    <div class="card">
+      <div class="personal-banner" id="personalBanner">✨ گزارش اختصاصی شما آماده شد!</div>
+      <div class="score-hero">
+        <div class="gauge">
+          <svg width="190" height="190" viewBox="0 0 190 190">
+            <circle cx="95" cy="95" r="80" fill="none" stroke="#26262b" stroke-width="16"/>
+            <circle id="gaugeArc" cx="95" cy="95" r="80" fill="none" stroke="#d4af37" stroke-width="16"
+              stroke-linecap="round" stroke-dasharray="502.6" stroke-dashoffset="502.6"/>
+          </svg>
+          <div class="val"><b id="overallScore">۰</b><span>از ۱۰۰ — سلامت فروش</span></div>
+        </div>
+        <div>
+          <div class="verdict" id="verdictTitle">—</div>
+          <span class="verdict-tag" id="verdictTag">—</span>
+          <p class="muted" id="verdictText" style="font-size:14px"></p>
+          <p class="muted" id="reportMeta" style="font-size:12.5px; margin-top:8px"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h2>🕸️ نمودار سلامت قیف فروش</h2>
+        <p class="muted" style="font-size:13px">هرچه نمودار به مرکز نزدیک‌تر باشد، آن مرحله ضعیف‌تر است.</p>
+        <canvas id="radar" width="420" height="420"></canvas>
+      </div>
+      <div class="card">
+        <h2>📊 امتیاز هر مرحله (از کم به زیاد)</h2>
+        <p class="muted" style="font-size:13px">درصد سلامت هر مرحله — زیر ۶۵٪ یعنی گلوگاه.</p>
+        <div id="bars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔻 قیف فروش بصری کسب‌وکار شما</h2>
+      <p class="muted" style="font-size:13.5px">هرچه لایه‌ای باریک‌تر و قرمزتر باشد، گلوگاه و انسداد فروش در آن مرحله شدیدتر است.</p>
+      <div class="v-funnel" id="visualFunnel"></div>
+    </div>
+
+    <div class="card">
+      <h2>🚨 گلوگاه‌های شناسایی‌شده (از کمترین به بیشترین امتیاز)</h2>
+      <p class="muted" style="font-size:13.5px">مراحل بر اساس امتیاز، از کم به زیاد مرتب شده‌اند. روی هر گلوگاه، علت‌های ریشه‌ای و راهکارهای عملی را ببینید.</p>
+      <div id="bottlenecks"></div>
+    </div>
+
+    <!-- ============ ویس توضیحات گزارش ============ -->
+    <div class="card voice-card hidden" id="voiceCard">
+      <h2 id="voiceTitleEl">🎙️ پیام صوتی تحلیل گزارش</h2>
+      <p class="muted" id="voiceDescEl"></p>
+      <div class="voice-player" id="voicePlayer">
+        <button type="button" class="vp-btn" id="vpBtn" onclick="toggleVoice()" aria-label="پخش یا توقف پیام صوتی">
+          <svg id="vpIconPlay" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="vpIconPause" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <div class="vp-body">
+          <div class="vp-wave" id="vpWave"></div>
+          <div class="vp-progress" id="vpProgress" onclick="seekVoice(event)"><div id="vpFill"></div></div>
+          <div class="vp-time"><span id="vpCur">0:00</span><span id="vpDur">0:00</span></div>
+        </div>
+      </div>
+      <audio id="voiceAudio" preload="metadata"></audio>
+    </div>
+
+    <!-- ============ فرم درخواست مشاوره ============ -->
+    <div class="card" id="consultCard">
+      <h2>📞 درخواست مشاوره تخصصی</h2>
+      <div class="urgency-banner hidden" id="urgencyBanner">
+        <span>⏳</span>
+        <span id="urgencyTextEl">ظرفیت مشاوره رایگان امروز محدود است — اولویت با درخواست‌های ثبت‌شده</span>
+      </div>
+      <p class="muted">نتیجه‌ی عارضه‌یابی شما آماده است. برای دریافت مشاوره‌ی تخصصی و برنامه‌ی رفع گلوگاه‌ها، درخواست خود را ثبت کنید تا کارشناسان <b style="color:var(--gold2)">آکادمی کسب و کار شهمیر حبیبی</b> با شما تماس بگیرند.</p>
+      <div class="chips">
+        <span class="chip">نام: <b id="chipName">—</b></span>
+        <span class="chip">شماره تماس: <b id="chipPhone" dir="ltr">—</b></span>
+        <span class="chip">کسب‌وکار: <b id="chipBiz">—</b></span>
+        <span class="chip">امتیاز سلامت فروش: <b id="chipScore">—</b></span>
+        <span class="chip">گلوگاه اصلی: <b id="chipBottleneck">—</b></span>
+      </div>
+      <form id="consultForm" onsubmit="return submitConsult(event)" novalidate>
+        <div class="field">
+          <label>⏰ بازه زمانی مناسب برای تماس</label>
+          <div class="time-slots" id="timeSlots">
+            <div class="t-slot sel" data-val="صبح (۱۰ تا ۱۳)" onclick="pickTimeSlot(this)">🌅 صبح (۱۰ تا ۱۳)</div>
+            <div class="t-slot" data-val="عصر (۱۴ تا ۱۸)" onclick="pickTimeSlot(this)">☀️ عصر (۱۴ تا ۱۸)</div>
+            <div class="t-slot" data-val="شب (۱۸ تا ۲۱)" onclick="pickTimeSlot(this)">🌙 شب (۱۸ تا ۲۱)</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cNote">توضیحات تکمیلی (اختیاری)</label>
+          <input type="text" id="cNote" placeholder="اگر نکته‌ی خاصی هست بنویسید...">
+        </div>
+        <p class="form-error hidden" id="formError"></p>
+        <div style="margin-top:18px">
+          <button type="submit" class="btn btn-gold btn-block" id="submitBtn">ثبت درخواست مشاوره ✓</button>
+        </div>
+        <p class="muted" style="font-size:12px; text-align:center; margin-top:10px">اطلاعات شما نزد آکادمی کسب و کار شهمیر حبیبی محفوظ است و فقط برای تماس مشاوره استفاده می‌شود.</p>
+      </form>
+    </div>
+
+    <!-- ============ لینک اینستاگرام زیر درخواست مشاوره ============ -->
+    <div class="insta-box hidden" id="instaBoxResult">
+      <a class="insta-link" id="instaLinkResult" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="insta-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </span>
+        <span>صفحه اینستاگرام آکادمی کسب و کار شهمیر حبیبی</span>
+      </a>
+    </div>
+
+    <div class="actions no-print">
+      <button class="btn btn-gold" onclick="downloadMyReport()">📥 دانلود فایل گزارش کامل</button>
+      <button class="btn btn-ghost" onclick="window.print()">🖨️ چاپ گزارش</button>
+      <button class="btn btn-ghost" onclick="restart()">🔄 شروع دوباره</button>
+    </div>
+  </section>
+
+  <!-- ============ صفحه موفقیت ثبت مشاوره + ویدیوی دوره ============ -->
+  <section id="successScreen" class="hidden fade">
+    <div class="card">
+      <div class="success-box">
+        <svg class="check-svg" width="88" height="88" viewBox="0 0 84 84">
+          <circle class="ck-circle" cx="42" cy="42" r="38" fill="none" stroke="#d4af37" stroke-width="4"/>
+          <path class="ck-mark" d="M26 43 L38 55 L60 30" fill="none" stroke="#f0d98c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>درخواست مشاوره شما با موفقیت ثبت شد!</h2>
+        <p class="muted" style="max-width:560px; margin:0 auto">کارشناسان <b style="color:var(--gold2)">آکادمی کسب و کار شهمیر حبیبی</b> به‌زودی با شما تماس می‌گیرند. نتیجه‌ی عارضه‌یابی شما به همراه درخواست‌تان ثبت شده است.</p>
+      </div>
+
+      <div class="video-wrap hidden" id="courseVideoWrap">
+        <video id="courseVideo" controls playsinline preload="metadata"></video>
+        <div class="video-cap">
+          <b id="courseVideoTitle">معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی</b>
+          <span class="muted" style="font-size:12.5px">آکادمی کسب و کار شهمیر حبیبی</span>
+        </div>
+      </div>
+
+      <div class="insta-box hidden" id="instaBoxSuccess">
+        <a class="insta-link" id="instaLinkSuccess" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="insta-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </span>
+          <span>ما را در اینستاگرام دنبال کنید</span>
+        </a>
+      </div>
+
+      <div class="actions no-print">
+        <button class="btn btn-gold" onclick="downloadMyReport()">📥 دانلود فایل گزارش کامل</button>
+        <button class="btn btn-ghost" onclick="backToReport()">📊 بازگشت به گزارش</button>
+        <button class="btn btn-ghost" onclick="restart()">🔄 شروع عارضه‌یابی جدید</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>ابزار عارضه‌یابی گلوگاه‌های فروش — <span class="gold">آکادمی کسب و کار شهمیر حبیبی</span> | بر اساس تکنیک عارضه‌یابی در کسب‌وکار</footer>
+</div>
+
+<script>
+/* ================= داده‌ها ================= */
+const SCALE = [
+  {v:1, label:"هرگز"},
+  {v:2, label:"گاهی"},
+  {v:3, label:"همیشه"}
+];
+
+const CHANNELS = [
+  {
+    id:"اینستاگرام", label:"اینستاگرام",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
+  },
+  {
+    id:"سایت", label:"سایت",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+  },
+  {
+    id:"تلگرام", label:"تلگرام",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>`
+  },
+  {
+    id:"روبیکا", label:"روبیکا",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 12l8.5-5"/><path d="M12 12v10"/><path d="M12 12L3.5 7"/></svg>`
+  },
+  {
+    id:"بله", label:"بله",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9 12l2 2 4-4"/></svg>`
+  },
+  {
+    id:"ایتا", label:"ایتا",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.97 0 9 3.58 9 8 0 2.13-.95 4.07-2.5 5.5L20 21l-4.6-1.54A9.8 9.8 0 0 1 12 19c-4.97 0-9-3.58-9-8s4.03-8 9-8z"/><path d="M8.5 11.5h7"/><path d="M8.5 8.5h5"/><path d="M8.5 14.5h4"/></svg>`
+  },
+  {
+    id:"سایر", label:"سایر",
+    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>`
+  }
+];
+
+const STAGES = [
+  {
+    id:"acq", icon:"🎯", title:"جذب مشتری", desc:"آیا مشتری درست را پیدا می‌کنید؟",
+    questions:[
+      {t:"کانال‌های جذب مشتری مشخص و متناسب با مخاطب هدف دارید؟", s:"مثلاً اینستاگرام، تبلیغات، معرفی، سئو و…"},
+      {t:"هزینه‌ی جذب هر مشتری (CAC) را محاسبه و کنترل می‌کنید؟", s:"هزینه‌ی تبلیغات ÷ تعداد مشتری جدید"},
+      {t:"پیام تبلیغاتی شما نرخ کلیک/بازدید خوبی دارد؟", s:"بالای ۲٪ در تبلیغات کلیکی نشانه‌ی خوبی است"},
+      {t:"برند شما در بازار شناخته‌شده و قابل اعتماد است؟", s:"مشتری قبل از خرید، شما را می‌شناسد؟"}
+    ],
+    diagnosis:"جذب ضعیف یعنی یا مشتری اشتباه جذب می‌کنید، یا هزینه‌ی جذب از سود فروش بیشتر است. در این حالت حتی بهترین تیم فروش هم نمی‌تواند جبران کند.",
+    causes:["عدم شناخت دقیق از پرسونای مشتری (مخاطب ایده‌آل)","انتخاب کانال اشتباه — حضور در جایی که مشتری نیست","نبود پیام شفاف «چرا ما؟» در تبلیغات","هزینه‌ی جذب بالا بدون محاسبه‌ی بازگشت سرمایه"],
+    fixes:["پرسونای مشتری را مکتوب کنید: سن، نیاز، دغدغه، محل حضور","کانال‌ها را با تست کوچک (بودجه‌ی محدود) مقایسه کنید","یک پیام اصلی (Value Proposition) یک‌جمله‌ای بسازید","CAC را ماهانه محاسبه کنید و کانال‌های زیان‌ده را حذف کنید"]
+  },
+  {
+    id:"lead", icon:"🧲", title:"تولید سرنخ", desc:"آیا بازدیدکننده به مشتری بالقوه تبدیل می‌شود؟",
+    questions:[
+      {t:"آیا فرم یا فراخوان مشتری توی کانال‌های جذب مشتری‌تون دارید؟", s:"فرم کوتاه، لینک تماس یا دکمه‌ی فراخوان مشخص"},
+      {t:"اطلاعات تماس مشتریان را منظم و قابل پیگیری جمع‌آوری می‌کنید؟", s:"در CRM یا یک فایل مشخص"},
+      {t:"برای جذب سرنخ مشتری‌ها، ارزش پیشنهادی اولیه‌ی جذاب دارید؟", s:"مثلاً تخفیف اول، نمونه رایگان، مشاوره رایگان"},
+      {t:"به سرنخ مشتری‌های جدید کمتر از ۲۴ ساعت پاسخ می‌دهید؟", s:"سرعت پاسخ، شانس تبدیل را چند برابر می‌کند"},
+      {t:"چه کانال‌های ارتباطی دارید؟", s:"هر کدام از کانال‌هایی که در آن فعال هستید را انتخاب کنید", type:"channels"}
+    ],
+    diagnosis:"اگر سرنخ کم دارید، مشکل از «درگاه ورود» است: یا ارزش پیشنهادی جذاب نیست، یا فرم طولانی است، یا پیگیری دیرهنگام انجام می‌شود.",
+    causes:["فرم طولانی و ترسناک برای مشتری","نبود ارزش پیشنهادی اولیه — مشتری دلیلی برای دادن اطلاعات ندارد","پاسخ دیرهنگام به سرنخ (بالای ۲۴ ساعت)","پراکندگی اطلاعات تماس در جاهای مختلف"],
+    fixes:["فرم را به حداکثر ۳ فیلد کاهش دهید (نام، تماس، نیاز)","یک ارزش پیشنهادی اولیه‌ی کم‌ریسک طراحی کنید","قانون «پاسخ زیر ۱ ساعت» را برای سرنخ جدید اجرا کنید","همه‌ی سرنخ‌ها را در یک CRM متمرکز کنید"]
+  },
+  {
+    id:"nurt", icon:"🌱", title:"پرورش سرنخ", desc:"آیا سرنخ‌ها را تا لحظه‌ی خرید همراهی می‌کنید؟",
+    questions:[
+      {t:"برای سرنخ مشتری‌ها برنامه‌ی پیگیری مشخص دارید؟", s:"نه فقط یک تماس، بلکه یک مسیر چندمرحله‌ای"},
+      {t:"از ابزار اتوماسیون (CRM، پیامک، ایمیل) استفاده می‌کنید؟", s:"پیگیری دستی معمولاً فراموش می‌شود"},
+      {t:"محتوای آموزشی و ارزش‌آفرین برای سرنخ مشتری‌ها تولید می‌کنید؟", s:"آموزش، اعتماد می‌سازد و اعتماد، فروش"},
+      {t:"سرنخ مشتری‌های غیرفعال را دوباره فعال می‌کنید؟", s:"کمپین بازگشت برای مشتریان قدیمی"}
+    ],
+    diagnosis:"بیشتر فروش‌ها در پیگیری‌های ۳ تا ۷ رخ می‌دهد. اگر سرنخ را بعد از یک تماس رها می‌کنید، عملاً در حال دور ریختن هزینه‌ی جذب هستید.",
+    causes:["رها کردن سرنخ بعد از یک یا دو تماس","نبود سیستم یادآوری و پیگیری","عدم تولید محتوای اعتمادساز (نمونه‌کار، آموزش)","نداشتن بانک اطلاعاتی از سرنخ‌های قدیمی"],
+    fixes:["مسیر پیگیری ۵ مرحله‌ای بنویسید: تماس، پیام، محتوا، پیشنهاد، یادآوری","CRM را فعال کنید و هر سرنخ را با وضعیت مشخص ثبت کنید","هفته‌ای یک محتوای آموزشی/مطالعه‌ی موردی منتشر کنید","هر ماه یک کمپین «بازگشت» برای سرنخ‌های ۳ تا ۶ ماهه اجرا کنید"]
+  },
+  {
+    id:"prop", icon:"📄", title:"ارائه پیشنهاد", desc:"آیا پیشنهاد شما مشتری را قانع می‌کند؟",
+    questions:[
+      {t:"پیشنهاد شما دقیقاً نیاز واقعی مشتری را پوشش می‌دهد؟", s:"نه نیاز ظاهری، بلکه مسئله‌ی اصلی او"},
+      {t:"مزایا و ارزش پیشنهادی به‌صورت شفاف بیان می‌شود؟", s:"مشتری در ۱۰ ثانیه بفهمد چه چیزی می‌گیرد"},
+      {t:"قیمت‌گذاری شفاف و منطقی است؟", s:"بدون هزینه‌ی پنهان و ابهام"},
+      {t:"شواهد اجتماعی (نمونه‌کار، نظر مشتری، آمار) ارائه می‌دهید؟", s:"اعتماد با مدرک ساخته می‌شود"}
+    ],
+    diagnosis:"پیشنهاد ضعیف یعنی مشتری «ارزش» را نمی‌بیند و فقط «قیمت» را می‌بیند؛ نتیجه‌اش چانه‌زنی بی‌پایان و از دست رفتن فروش است.",
+    causes:["پیشنهاد بر اساس محصول نوشته شده، نه نیاز مشتری","مزایا به زبان فنی و نامفهوم بیان می‌شود","قیمت بدون توضیح ارزش اعلام می‌شود","نبود نمونه‌کار و رضایت مشتریان قبلی"],
+    fixes:["پیشنهاد را با زبان «نتیجه برای مشتری» بازنویسی کنید","قبل از قیمت، ارزش و نتیجه را توضیح دهید","حداقل ۳ نمونه‌کار و ۳ نظر واقعی مشتری ضمیمه کنید","پیشنهاد را شخصی‌سازی کنید، نه کپی برای همه"]
+  },
+  {
+    id:"close", icon:"🤝", title:"مذاکره و بستن فروش", desc:"آیا در لحظه‌ی تصمیم، فروش را نهایی می‌کنید؟",
+    questions:[
+      {t:"اعتراضات مشتری را حرفه‌ای مدیریت می‌کنید؟", s:"اعتراض یعنی علاقه، نه رد کردن"},
+      {t:"تکنیک‌های بستن فروش را آموزش دیده‌اید؟", s:"مثلاً تکنیک خلاصه‌گیری، فرض فروش، فوریت"},
+      {t:"شرایط پرداخت منعطف دارید؟", s:"پرداخت مرحله‌ای، اقساط، پیش‌پرداخت کمتر"},
+      {t:"بعد از «نه» گفتن مشتری، پیگیری می‌کنید؟", s:"بیشتر «نه»ها، «هنوز نه» هستند"}
+    ],
+    diagnosis:"اگر مشتری تا پای قرارداد می‌آید ولی خرید نمی‌کند، مشکل در مهارت مذاکره و بستن است؛ یعنی در لحظه‌ی طلایی، فروشنده عقب می‌نشیند.",
+    causes:["ترس از بستن فروش و درخواست نهایی","عدم شناخت اعتراض‌های رایج و پاسخ آماده","شرایط پرداخت سخت و یک‌طرفه","رها کردن مشتری بعد از اولین «نه»"],
+    fixes:["برای ۵ اعتراض رایج، پاسخ آماده بنویسید","در پایان هر مذاکره، درخواست مشخص و مستقیم مطرح کنید","حداقل دو گزینه‌ی پرداخت (نقدی/اقساطی) ارائه دهید","بعد از «نه»، دلیل را بپرسید و ۷ روز بعد پیگیری کنید"]
+  },
+  {
+    id:"deliv", icon:"🚚", title:"تحویل و رضایت", desc:"آیا وعده‌ی فروش را در عمل محقق می‌کنید؟",
+    questions:[
+      {t:"تحویل محصول/خدمت دقیقاً مطابق وعده است؟", s:"همان کیفیت، همان زمان، همان مشخصات"},
+      {t:"کیفیت خروجی ثابت و قابل پیش‌بینی است؟", s:"مشتری هر بار تجربه‌ی مشابه می‌گیرد"},
+      {t:"پشتیبانی پس از فروش دارید؟", s:"پاسخگویی سریع به مشکل مشتری"},
+      {t:"رضایت مشتری را اندازه‌گیری می‌کنید؟", s:"نظرسنجی، امتیاز، یا تماس دوره‌ای"}
+    ],
+    diagnosis:"تحویل ضعیف، فروش امروز را به ضرر فردا تبدیل می‌کند: مشتری ناراضی نه تنها برنمی‌گردد، بلکه دیگران را هم منصرف می‌کند.",
+    causes:["وعده‌ی فروشنده بزرگ‌تر از توان تحویل تیم","نبود فرآیند استاندارد (SOP) برای تحویل","پشتیبانی ضعیف یا بدون مسئول مشخص","عدم اندازه‌گیری رضایت — مشکل تا دیر شدن فهمیده نمی‌شود"],
+    fixes:["وعده‌ی فروش را با ظرفیت واقعی تیم هماهنگ کنید","برای تحویل، چک‌لیست استاندارد بنویسید","یک مسئول پشتیبانی با زمان پاسخ مشخص تعیین کنید","بعد از هر تحویل، نظرسنجی کوتاه (۳ سوال) ارسال کنید"]
+  },
+  {
+    id:"reten", icon:"🔁", title:"فروش مجدد و وفاداری", desc:"آیا مشتری یک‌بارمصرف است یا دائمی؟",
+    questions:[
+      {t:"برنامه‌ی وفاداری مشتری دارید؟", s:"امتیاز، تخفیف وفاداری، دسترسی ویژه"},
+      {t:"به‌صورت دوره‌ای با مشتریان در تماس هستید؟", s:"نه فقط موقع فروش، بلکه برای ارزش دادن"},
+      {t:"نظرات و شکایات را برای بهبود استفاده می‌کنید؟", s:"شکایت، هدیه‌ی رایگان برای بهبود است"},
+      {t:"مشتریان شما را به دیگران معرفی می‌کنند؟", s:"معرفی، ارزان‌ترین کانال جذب است"}
+    ],
+    diagnosis:"هزینه‌ی حفظ مشتری چند برابر کمتر از جذب مشتری جدید است. اگر فروش مجدد ندارید، هر ماه باید از صفر شروع کنید — یعنی سود پایدار ندارید.",
+    causes:["تمرکز فقط روی مشتری جدید و غفلت از مشتری فعلی","نبود هیچ مکانیزم وفاداری و تشویق","تماس فقط هنگام فروش، نه برای ارزش‌آفرینی","عدم درخواست معرفی از مشتری راضی"],
+    fixes:["برنامه‌ی وفاداری ساده راه بیندازید (مثلاً هر ۵ خرید، یکی رایگان)","ماهانه یک پیام ارزش‌آفرین (آموزش/خبر) برای مشتریان بفرستید","از هر مشتری راضی، یک معرفی بخواهید (با پاداش)","شکایات را ثبت و هر ماه یک مورد را اصلاح کنید"]
+  },
+  {
+    id:"profit", icon:"💰", title:"سودآوری", desc:"آیا فروش شما واقعاً پرسود است؟",
+    questions:[
+      {t:"حاشیه‌ی سود هر محصول/خدمت را دقیق می‌دانید؟", s:"قیمت فروش منهای همه‌ی هزینه‌ها"},
+      {t:"هزینه‌های پنهان را در قیمت‌گذاری لحاظ می‌کنید؟", s:"بسته‌بندی، ارسال، مرجوعی، زمان، پشتیبانی"},
+      {t:"محصولات پرسود را از کم‌سود تفکیک کرده‌اید؟", s:"اصل ۸۰/۲۰ را روی محصولات اعمال کنید"},
+      {t:"تمرکز فروش بر محصولات با حاشیه‌ی سود بالاست؟", s:"نه فقط پرفروش‌ترین، بلکه پرسودترین"},
+      {t:"آیا واحد مالی حرفه‌ای و ساختاریافته در کسب‌وکار خود دارید؟", s:"حسابدار یا تیم مالی مشخص برای ثبت و کنترل دقیق جریان نقدی"},
+      {t:"آیا گزارش‌های مالی منظم (سود و زیان، ترازنامه، جریان نقدی) تهیه و بررسی می‌کنید؟", s:"بررسی ماهانه و مستمر عملکرد مالی برای تصمیم‌گیری دقیق"}
+    ],
+    diagnosis:"فروش بالا با سود پایین یعنی در تله‌ی «فروش پرسود نیست» گیر کرده‌اید؛ حجم فروش، هزینه‌ها را پوشش نمی‌دهد و کسب‌وکار در ظاهر زنده و در واقع در حال زیان است.",
+    causes:["قیمت‌گذاری بر اساس رقبا، نه بر اساس هزینه و ارزش","نادیده گرفتن هزینه‌های پنهان (مرجوعی، ارسال، پشتیبانی)","فروش محصولات کم‌سود به‌جای پرسود","نبود واحد مالی منظم و گزارش سود ماهانه"],
+    fixes:["برای هر محصول، جدول کامل هزینه و حاشیه‌ی سود بسازید","قیمت را بر اساس «هزینه + ارزش» بازتنظیم کنید","محصولات کم‌سود را حذف یا قیمت‌شان را اصلاح کنید","واحد مالی ساختاریافته و گزارش سود و زیان ماهانه راه‌اندازی کنید"]
+  }
+];
+
+/* ================= وضعیت ================= */
+let answers = {};
+let selectedChannels = [];
+let current = 0;
+let userName = "", userPhone = "", bizName = "", bizType = "محصول فیزیکی";
+let selectedCallTime = "صبح (۱۰ تا ۱۳)";
+let lastOverall = 0, lastBottleneck = "";
+let currentRecordId = null;
+let appSettings = {};
+
+function pickTimeSlot(el){
+  document.querySelectorAll("#timeSlots .t-slot").forEach(s => s.classList.remove("sel"));
+  el.classList.add("sel");
+  selectedCallTime = el.dataset.val;
+}
+
+const $ = id => document.getElementById(id);
+const totalQ = STAGES.reduce((sum, s) => sum + s.questions.length, 0);
+
+function stageMaxScore(i){
+  return STAGES[i].questions.filter(q => q.type !== 'channels').length * 3;
+}
+function stageScore(i){
+  const s = STAGES[i];
+  const ans = answers[s.id] || [];
+  return s.questions.reduce((sum, q, qi) => q.type === 'channels' ? sum : sum + (Number(ans[qi]) || 0), 0);
+}
+function stagePct(i){
+  const max = stageMaxScore(i);
+  return max ? Math.round(stageScore(i) / max * 100) : 0;
+}
+function isStageComplete(i){
+  const s = STAGES[i];
+  const ans = answers[s.id] || [];
+  return s.questions.every((q, qi) => q.type === 'channels' ? selectedChannels.length > 0 : (Number(ans[qi]) || 0) > 0);
+}
+function answeredCount(){
+  let n = 0;
+  STAGES.forEach(s => {
+    const ans = answers[s.id] || [];
+    s.questions.forEach((q, qi) => {
+      if (q.type === 'channels') { if (selectedChannels.length > 0) n++; }
+      else if ((Number(ans[qi]) || 0) > 0) n++;
+    });
+  });
+  return n;
+}
+
+function save(){
+  try{ localStorage.setItem("salesDiagV2", JSON.stringify({answers, selectedChannels, userName, userPhone, bizName, bizType, currentRecordId})); }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem("salesDiagV2")||"null");
+    if(d){
+      answers = d.answers || {};
+      selectedChannels = Array.isArray(d.selectedChannels) ? d.selectedChannels : [];
+      userName = d.userName || "";
+      userPhone = d.userPhone || "";
+      bizName = d.bizName || "";
+      bizType = d.bizType || "محصول فیزیکی";
+      currentRecordId = d.currentRecordId || null;
+    }
+  }catch(e){}
+}
+
+/* ================= ثبت لحظه‌ای پیشرفت و فعالیت کاربر ================= */
+async function trackActivity(eventText, extra = {}){
+  if(!userName) return;
+  const pct = Math.round(answeredCount() / totalQ * 100);
+  const st = STAGES[current];
+  const payload = {
+    id: currentRecordId,
+    name: userName,
+    phone: userPhone,
+    bizName,
+    bizType,
+    channels: selectedChannels,
+    progressPct: extra.progressPct ?? pct,
+    stageTitle: extra.stageTitle ?? (st ? `مرحله ${current+1}: ${st.title}` : ""),
+    completed: extra.completed ?? false,
+    score: extra.score ?? lastOverall,
+    bottleneck: extra.bottleneck ?? lastBottleneck,
+    stageScores: extra.stageScores,
+    event: eventText
+  };
+  try{
+    const r = await fetch("/api/track", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if(j.ok && j.id && !currentRecordId){
+      currentRecordId = j.id;
+      save();
+    }
+  }catch(e){}
+}
+
+/* ================= بارگذاری تنظیمات از سرور ================= */
+async function loadSettings(){
+  try{
+    const r = await fetch("/api/settings");
+    const j = await r.json();
+    if(j.ok && j.settings){
+      appSettings = j.settings;
+      if(appSettings.logoUrl){
+        $("siteLogo").src = appSettings.logoUrl;
+        $("favicon").href = appSettings.logoUrl;
+      }
+      if(appSettings.musicUrl){
+        const bg = $("bgMusic");
+        bg.src = appSettings.musicUrl;
+        bg.volume = 0.18;
+      }
+      if(appSettings.instagramUrl){
+        const url = appSettings.instagramUrl.startsWith("http") ? appSettings.instagramUrl : "https://" + appSettings.instagramUrl;
+        $("instaLinkResult").href = url;
+        $("instaLinkSuccess").href = url;
+        $("instaBoxResult").classList.remove("hidden");
+        $("instaBoxSuccess").classList.remove("hidden");
+      }
+      if(appSettings.voiceUrl){
+        $("voiceAudio").src = appSettings.voiceUrl;
+        $("voiceTitleEl").textContent = "🎙️ " + (appSettings.voiceTitle || "پیام صوتی تحلیل گزارش");
+        $("voiceDescEl").textContent = appSettings.voiceDesc || "";
+        $("voiceCard").classList.remove("hidden");
+        initVoiceWave();
+      }
+      if(appSettings.videoUrl){
+        $("courseVideo").src = appSettings.videoUrl;
+        $("courseVideoTitle").textContent = appSettings.videoTitle || "معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی";
+        $("courseVideoWrap").classList.remove("hidden");
+      }
+      if(appSettings.showUrgency){
+        $("urgencyTextEl").textContent = appSettings.urgencyText || "ظرفیت مشاوره رایگان امروز محدود است — اولویت با درخواست‌های ثبت‌شده";
+        $("urgencyBanner").classList.remove("hidden");
+      } else {
+        $("urgencyBanner").classList.add("hidden");
+      }
+    }
+  }catch(e){}
+}
+
+/* ================= موزیک پس‌زمینه ================= */
+let musicStarted = false;
+function tryStartMusic(){
+  const bg = $("bgMusic");
+  if(!appSettings.musicUrl || !bg.src) return;
+  $("musicFab").classList.remove("hidden");
+  bg.volume = 0.18;
+  bg.play().then(()=>{
+    musicStarted = true;
+    $("musicFab").classList.add("playing");
+    $("musicFabLabel").textContent = "قطع موزیک";
+  }).catch(()=>{
+    $("musicFab").classList.remove("playing");
+    $("musicFabLabel").textContent = "پخش موزیک";
+  });
+}
+function toggleMusic(){
+  const bg = $("bgMusic");
+  if(!bg.src) return;
+  if(bg.paused){
+    bg.volume = 0.18;
+    bg.play().then(()=>{
+      $("musicFab").classList.add("playing");
+      $("musicFabLabel").textContent = "قطع موزیک";
+    }).catch(()=>{});
+  } else {
+    bg.pause();
+    $("musicFab").classList.remove("playing");
+    $("musicFabLabel").textContent = "پخش موزیک";
+  }
+}
+
+/* ================= پلیر ویس گزارش ================= */
+function initVoiceWave(){
+  const w = $("vpWave");
+  if(w.children.length) return;
+  for(let i=0; i<28; i++){
+    const sp = document.createElement("span");
+    sp.style.animationDelay = ((i % 7) * 0.12).toFixed(2) + "s";
+    sp.style.animationDuration = (0.75 + (i % 5) * 0.15).toFixed(2) + "s";
+    w.appendChild(sp);
+  }
+}
+function fmtTime(sec){
+  if(!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return m + ":" + (s<10 ? "0" : "") + s;
+}
+function toggleVoice(){
+  const a = $("voiceAudio");
+  const bg = $("bgMusic");
+  if(a.paused){
+    if(bg && !bg.paused){ bg.pause(); $("musicFab").classList.remove("playing"); $("musicFabLabel").textContent = "پخش موزیک"; }
+    a.play();
+  } else {
+    a.pause();
+  }
+}
+function seekVoice(e){
+  const a = $("voiceAudio");
+  if(!a.duration) return;
+  const rect = $("vpProgress").getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  a.currentTime = ratio * a.duration;
+}
+(function bindVoiceEvents(){
+  const a = $("voiceAudio");
+  a.addEventListener("loadedmetadata", ()=> { $("vpDur").textContent = fmtTime(a.duration); });
+  a.addEventListener("timeupdate", ()=> {
+    $("vpCur").textContent = fmtTime(a.currentTime);
+    if(a.duration) $("vpFill").style.width = (a.currentTime / a.duration * 100) + "%";
+  });
+  a.addEventListener("play", ()=> {
+    $("voicePlayer").classList.add("playing");
+    $("vpBtn").classList.add("playing");
+    $("vpIconPlay").classList.add("hidden");
+    $("vpIconPause").classList.remove("hidden");
+    trackActivity("پخش پیام صوتی گزارش");
+  });
+  a.addEventListener("pause", ()=> {
+    $("voicePlayer").classList.remove("playing");
+    $("vpBtn").classList.remove("playing");
+    $("vpIconPlay").classList.remove("hidden");
+    $("vpIconPause").classList.add("hidden");
+  });
+  a.addEventListener("ended", ()=> {
+    $("vpFill").style.width = "0%";
+    $("vpCur").textContent = "0:00";
+  });
+})();
+
+let stageLoaderTimer = null;
+function showStageLoader(stageIdx, onDone){
+  const s = STAGES[stageIdx];
+  const el = $("stageLoader");
+  if(!s || !el){ if(onDone) onDone(); return; }
+  if(stageLoaderTimer) clearTimeout(stageLoaderTimer);
+
+  $("slIcon").textContent = s.icon;
+  $("slStep").textContent = `مرحله ${stageIdx + 1} از ${STAGES.length}`;
+  $("slTitle").textContent = s.title;
+  $("slDesc").textContent = s.desc;
+
+  // ریست انیمیشن نوار و آیکون
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+
+  stageLoaderTimer = setTimeout(()=>{
+    if(onDone) onDone();
+    setTimeout(()=>{ el.classList.remove("show"); }, 80);
+  }, 950);
+}
+
+/* ================= شروع ================= */
+function startQuiz(){
+  const name = $("uName").value.trim();
+  const phone = $("uPhone").value.replace(/[\s\-()]/g,'');
+  const bName = $("bizName").value.trim();
+  const err = $("introError");
+  err.classList.add("hidden");
+
+  if(name.length < 3){
+    err.textContent = "لطفاً نام و نام خانوادگی خود را کامل وارد کنید.";
+    err.classList.remove("hidden"); $("uName").focus(); return;
+  }
+  if(!/^09\d{9}$/.test(phone) && !/^0\d{9,10}$/.test(phone)){
+    err.textContent = "لطفاً شماره تماس معتبر وارد کنید (مثلاً 09123456789).";
+    err.classList.remove("hidden"); $("uPhone").focus(); return;
+  }
+  if(bName.length < 2){
+    err.textContent = "لطفاً نام کسب‌وکار خود را وارد کنید.";
+    err.classList.remove("hidden"); $("bizName").focus(); return;
+  }
+
+  userName = name;
+  userPhone = phone;
+  bizName = bName;
+  save();
+  tryStartMusic();
+
+  current = 0;
+  trackActivity(`شروع عارضه‌یابی — مرحله ۱: ${STAGES[0].title}`, { progressPct: 0, stageTitle: `مرحله ۱: ${STAGES[0].title}` });
+  showStageLoader(current, ()=>{
+    $("introScreen").classList.add("hidden");
+    $("resultScreen").classList.add("hidden");
+    $("successScreen").classList.add("hidden");
+    $("quizScreen").classList.remove("hidden");
+    renderStage();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+}
+
+function renderStage(){
+  const s = STAGES[current];
+  const ans = answers[s.id] || new Array(s.questions.length).fill(0);
+  while(ans.length < s.questions.length) ans.push(0);
+  answers[s.id] = ans;
+
+  const done = answeredCount();
+  const pct = Math.round(done/totalQ*100);
+  const firstName = userName ? userName.split(' ')[0] : '';
+  $("progLabel").textContent = (firstName ? `${firstName} عزیز • ` : '') + `مرحله ${current+1} از ${STAGES.length} — ${s.title}`;
+  $("progPct").textContent = pct + "٪";
+  $("progFill").style.width = pct + "%";
+  $("prevBtn").disabled = current === 0;
+  $("nextBtn").textContent = current === STAGES.length-1 ? "مشاهده نتیجه 🎯" : "مرحله بعد →";
+  $("nextBtn").disabled = !isStageComplete(current);
+
+  $("stageBox").innerHTML = `
+    <div class="stage-head fade">
+      <div class="stage-icon">${s.icon}</div>
+      <div>
+        <h2>${current+1}. ${s.title}</h2>
+        <div class="muted">${s.desc}</div>
+      </div>
+    </div>
+    ${s.questions.map((q,qi)=>{
+      if(q.type === 'channels'){
+        const hasAny = selectedChannels.length > 0;
+        return `
+          <div class="q ${hasAny?'answered':''}" id="q-${qi}" style="animation-delay:${(qi*0.08).toFixed(2)}s">
+            <div class="qtext">${qi+1}. ${q.t}<small>${q.s}</small></div>
+            <div class="ch-grid">
+              ${CHANNELS.map(ch=>`
+                <div class="ch-item ${selectedChannels.includes(ch.id)?'sel':''}" data-ch="${ch.id}" onclick="toggleChannel('${ch.id}', ${qi})">
+                  ${ch.svg}
+                  <span>${ch.label}</span>
+                </div>`).join("")}
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="q ${ans[qi]?'answered':''}" id="q-${qi}" style="animation-delay:${(qi*0.08).toFixed(2)}s">
+          <div class="qtext">${qi+1}. ${q.t}<small>${q.s}</small></div>
+          <div class="opts">
+            ${SCALE.map(o=>`<div class="opt ${ans[qi]===o.v?'sel':''}" onclick="pick(${qi},${o.v})">${o.label}</div>`).join("")}
+          </div>
+        </div>`;
+    }).join("")}
+  `;
+}
+
+function pick(qi, v){
+  const s = STAGES[current];
+  answers[s.id][qi] = v;
+  save();
+  const qEl = $("q-" + qi);
+  if(qEl){
+    qEl.classList.add("answered");
+    const opts = qEl.querySelectorAll(".opt");
+    opts.forEach(o=>o.classList.remove("sel"));
+    if(opts[v-1]) opts[v-1].classList.add("sel");
+    qEl.classList.remove("sweep");
+    void qEl.offsetWidth;
+    qEl.classList.add("sweep");
+  }
+  updateProgress();
+  const ans = answers[s.id];
+  const nextIdx = s.questions.findIndex((q, idx) => q.type === 'channels' ? selectedChannels.length === 0 : !ans[idx]);
+  if(nextIdx >= 0){ const el = $("q-"+nextIdx); if(el) el.scrollIntoView({behavior:"smooth", block:"center"}); }
+}
+
+function toggleChannel(chId, qi){
+  const idx = selectedChannels.indexOf(chId);
+  if(idx >= 0) selectedChannels.splice(idx, 1);
+  else selectedChannels.push(chId);
+  save();
+  const qEl = $("q-" + qi);
+  if(qEl){
+    qEl.classList.toggle("answered", selectedChannels.length > 0);
+    qEl.querySelectorAll(".ch-item").forEach(el => {
+      el.classList.toggle("sel", selectedChannels.includes(el.dataset.ch));
+    });
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = answeredCount();
+  const pct = Math.round(done/totalQ*100);
+  $("progPct").textContent = pct + "٪";
+  $("progFill").style.width = pct + "%";
+  $("nextBtn").disabled = !isStageComplete(current);
+}
+
+function prevStage(){
+  if(current > 0){
+    current--;
+    showStageLoader(current, ()=>{
+      renderStage();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  }
+}
+function runAnalyzingScreen(onDone){
+  const ov = $("analyzeOverlay");
+  const firstName = userName ? userName.split(' ')[0] : '';
+  $("anTitle").textContent = firstName ? `${firstName} عزیز، در حال تحلیل قیف فروش شما...` : "در حال تحلیل هوشمند قیف فروش...";
+  $("anS4Text").textContent = bizName ? `آماده‌سازی گزارش اختصاصی «${bizName}»` : "آماده‌سازی گزارش اختصاصی شما";
+
+  const ids = ["anS1", "anS2", "anS3", "anS4"];
+  ids.forEach((id, i) => {
+    const li = $(id);
+    li.classList.remove("active", "done");
+    li.querySelector(".an-dot").textContent = ["۱","۲","۳","۴"][i];
+  });
+  ov.classList.add("show");
+
+  ids.forEach((id, idx) => {
+    setTimeout(() => {
+      if(idx > 0){
+        const prev = $(ids[idx-1]);
+        prev.classList.remove("active");
+        prev.classList.add("done");
+        prev.querySelector(".an-dot").textContent = "✓";
+      }
+      $(id).classList.add("active");
+    }, idx * 1150);
+  });
+
+  setTimeout(() => {
+    const last = $(ids[ids.length - 1]);
+    last.classList.remove("active");
+    last.classList.add("done");
+    last.querySelector(".an-dot").textContent = "✓";
+  }, 4600);
+
+  setTimeout(() => {
+    ov.classList.remove("show");
+    if(onDone) onDone();
+  }, 5000);
+}
+
+function nextStage(){
+  if(current < STAGES.length - 1){
+    current++;
+    trackActivity(`ورود به مرحله ${current+1}: ${STAGES[current].title}`);
+    showStageLoader(current, ()=>{
+      renderStage();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  } else {
+    runAnalyzingScreen(showResults);
+  }
+}
+
+/* ================= نتایج ================= */
+function severity(pct){
+  if(pct <= 45) return {key:"crit", label:"🔴 بحرانی", cls:"sev-crit", bar:"#f87171"};
+  if(pct <= 65) return {key:"warn", label:"🟠 نیازمند توجه", cls:"sev-warn", bar:"#fbbf24"};
+  if(pct <= 82) return {key:"ok",   label:"🟢 قابل بهبود", cls:"sev-ok", bar:"#4ade80"};
+  return {key:"good", label:"✅ سالم", cls:"sev-ok", bar:"#d4af37"};
+}
+
+function showResults(){
+  $("quizScreen").classList.add("hidden");
+  $("successScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+
+  const scores = STAGES.map((s,i)=>({s, i, score:stageScore(i), max:stageMaxScore(i), pct:stagePct(i)}));
+  const overall = Math.round(scores.reduce((a,x)=>a+x.pct,0) / scores.length);
+  const sorted = [...scores].sort((a,b)=>a.pct-b.pct);
+  lastOverall = overall;
+  lastBottleneck = sorted[0].s.icon + " " + sorted[0].s.title;
+
+  // گیج
+  const arc = $("gaugeArc");
+  const C = 502.6;
+  arc.style.strokeDashoffset = C - C*overall/100;
+  arc.style.stroke = overall<=45 ? "#f87171" : overall<=65 ? "#fbbf24" : "#d4af37";
+  animateNum($("overallScore"), overall);
+
+  // حکم کلی
+  let vt, vtag, vcls, vtext;
+  if(overall <= 45){
+    vt = "⚠️ گلوگاه‌های جدی در قیف فروش شما وجود دارد";
+    vtag = "وضعیت: بحرانی"; vcls = "tag-crit";
+    vtext = "فروش شما در چند مرحله‌ی کلیدی نشت دارد. خبر خوب این است که گلوگاه‌ها مشخص شده‌اند؛ با رفع ۲ تا ۳ مرحله‌ی بحرانی، بخش بزرگی از فروش ازدست‌رفته برمی‌گردد. از بحرانی‌ترین گلوگاه شروع کنید.";
+  } else if(overall <= 65){
+    vt = "📉 فروش شما پتانسیل بالایی دارد اما نشت دارد";
+    vtag = "وضعیت: نیازمند توجه"; vcls = "tag-warn";
+    vtext = "ساختار فروش شما کار می‌کند اما در چند مرحله، مشتری را از دست می‌دهید. با تمرکز روی گلوگاه‌های قرمز و نارنجی، می‌توانید بدون افزایش هزینه‌ی تبلیغات، فروش پرسودتری بسازید.";
+  } else if(overall <= 82){
+    vt = "📈 قیف فروش شما نسبتاً سالم است";
+    vtag = "وضعیت: قابل بهبود"; vcls = "tag-ok";
+    vtext = "بیشتر مراحل فروش شما درست کار می‌کنند. حالا زمان بهینه‌سازی است: روی ضعیف‌ترین مرحله تمرکز کنید تا هم نرخ تبدیل و هم حاشیه‌ی سود بالا برود.";
+  } else {
+    vt = "🏆 قیف فروش شما سالم و پرسود است";
+    vtag = "وضعیت: عالی"; vcls = "tag-ok";
+    vtext = "تبریک! مراحل فروش شما به‌خوبی کار می‌کنند. تمرکز شما باید روی مقیاس‌پذیری، اتوماسیون و حفظ این سطح باشد؛ هر ۳ ماه یک‌بار این عارضه‌یابی را تکرار کنید.";
+  }
+  const firstName = userName ? userName.split(' ')[0] : '';
+  $("personalBanner").textContent = firstName
+    ? `✨ ${firstName} عزیز، گزارش اختصاصی کسب‌وکار «${bizName}» آماده شد!`
+    : `✨ گزارش اختصاصی کسب‌وکار «${bizName}» آماده شد!`;
+
+  $("verdictTitle").textContent = vt;
+  const tagEl = $("verdictTag"); tagEl.textContent = vtag; tagEl.className = "verdict-tag " + vcls;
+  typewriteText($("verdictText"), vtext);
+  $("reportMeta").textContent = `کسب‌وکار: ${bizName} • نوع: ${bizType} • تاریخ: ${new Date().toLocaleDateString("fa-IR")}`;
+
+  // قیف فروش بصری و لایه‌لایه (به ترتیب طبیعی ۸ مرحله)
+  $("visualFunnel").innerHTML = scores.map(x => {
+    const sv = severity(x.pct);
+    const w = Math.max(44, Math.min(100, Math.round(38 + x.pct * 0.62)));
+    const bg = sv.key === 'crit'
+      ? 'linear-gradient(90deg, rgba(248,113,113,.85), rgba(220,38,38,.75))'
+      : sv.key === 'warn'
+        ? 'linear-gradient(90deg, rgba(251,191,36,.85), rgba(217,119,6,.75))'
+        : sv.key === 'ok'
+          ? 'linear-gradient(90deg, rgba(74,222,128,.8), rgba(22,163,74,.72))'
+          : 'linear-gradient(90deg, #e5c465, #b58d24)';
+    return `<div class="vf-layer" style="width:${w}%; background:${bg}">
+      <span>${x.s.icon} ${x.s.title}</span>
+      <span class="vf-pct">${x.pct}٪</span>
+    </div>`;
+  }).join("");
+
+  // نوارهای امتیاز (مرتب از کم به زیاد)
+  $("bars").innerHTML = sorted.map((x,i)=>{
+    const sv = severity(x.pct);
+    return `<div class="bar-row" style="animation:fadeUp .5s ${(i*0.07).toFixed(2)}s both">
+      <span class="lbl">${x.s.icon} ${x.s.title}</span>
+      <div class="track"><div class="fill" data-w="${x.pct}" style="width:0%; background:${sv.bar}"></div></div>
+      <span class="pct">${x.pct}٪</span>
+    </div>`;
+  }).join("");
+  requestAnimationFrame(()=> setTimeout(()=> document.querySelectorAll("#bars .fill").forEach(f=> f.style.width = f.dataset.w + "%"), 80));
+
+  // گلوگاه‌ها (مرتب از کمترین به بیشترین امتیاز)
+  $("bottlenecks").innerHTML = sorted.map((x,idx)=>{
+    const sv = severity(x.pct);
+    const cls = sv.key==="crit" ? "" : sv.key==="warn" ? "warn" : "ok";
+    const RC = 163.4, off = (RC * (1 - x.pct/100)).toFixed(1);
+    return `<div class="bottleneck ${cls}" style="animation-delay:${(idx*0.12).toFixed(2)}s">
+      <div class="b-top">
+        <div class="b-rank">${idx+1}</div>
+        <div class="b-icon">${x.s.icon}</div>
+        <div class="b-title">
+          <h3>${x.s.title}</h3>
+          <span class="sev ${sv.cls}">${sv.label}</span>
+        </div>
+        <div class="b-ring" title="امتیاز: ${x.pct}٪">
+          <svg width="62" height="62" viewBox="0 0 62 62">
+            <circle class="ring-bg" cx="31" cy="31" r="26" fill="none" stroke-width="6"/>
+            <circle class="ring-fg" cx="31" cy="31" r="26" fill="none" stroke-width="6" style="--off:${off}; animation-delay:${(0.3+idx*0.12).toFixed(2)}s"/>
+          </svg>
+          <span>${x.pct}٪</span>
+        </div>
+      </div>
+      <p class="diag">${x.s.diagnosis}</p>
+      <div class="causes"><b>🔍 علت‌های ریشه‌ای محتمل:</b><ul>${x.s.causes.map(c=>`<li>${c}</li>`).join("")}</ul></div>
+      <div class="fixes"><b>🛠️ راهکارهای عملی:</b><ul>${x.s.fixes.map(f=>`<li>${f}</li>`).join("")}</ul></div>
+    </div>`;
+  }).join("");
+
+  // خلاصه برای فرم مشاوره
+  $("chipName").textContent = userName;
+  $("chipPhone").textContent = userPhone;
+  $("chipBiz").textContent = bizName;
+  $("chipScore").textContent = overall + " از ۱۰۰";
+  $("chipBottleneck").textContent = lastBottleneck;
+
+  drawRadar(scores);
+  goldConfetti();
+  saveDiagnosisStats();
+}
+
+async function saveDiagnosisStats(){
+  const stageScores = STAGES.map((s, i) => ({
+    id: s.id,
+    icon: s.icon,
+    title: s.title,
+    pct: stagePct(i),
+    diagnosis: s.diagnosis,
+    causes: s.causes,
+    fixes: s.fixes
+  }));
+  await trackActivity("تکمیل عارضه‌یابی و مشاهده گزارش", {
+    completed: true,
+    progressPct: 100,
+    stageTitle: "تکمیل عارضه‌یابی",
+    score: lastOverall,
+    bottleneck: lastBottleneck,
+    stageScores
+  });
+}
+
+async function downloadMyReport(){
+  if(!currentRecordId) await saveDiagnosisStats();
+  if(currentRecordId){
+    trackActivity("دانلود فایل گزارش کامل");
+    window.location.href = "/api/report/" + encodeURIComponent(currentRecordId);
+  }
+}
+
+function animateNum(el, target){
+  let n = 0; const step = Math.max(1, Math.round(target/40));
+  const iv = setInterval(()=>{ n += step; if(n>=target){ n=target; clearInterval(iv);} el.textContent = n; }, 30);
+}
+
+let typeTimer = null;
+function typewriteText(el, text){
+  if(typeTimer) clearInterval(typeTimer);
+  el.textContent = "";
+  el.classList.add("typing-cursor");
+  let i = 0;
+  typeTimer = setInterval(()=>{
+    el.textContent += text.charAt(i);
+    i++;
+    if(i >= text.length){
+      clearInterval(typeTimer);
+      typeTimer = null;
+      el.classList.remove("typing-cursor");
+    }
+  }, 18);
+}
+
+/* ================= ذرات طلایی متحرک پس‌زمینه هدر ================= */
+function initHeroParticles(){
+  const cv = $("heroParticles");
+  if(!cv) return;
+  const ctx = cv.getContext("2d");
+  const resize = () => { cv.width = cv.offsetWidth; cv.height = cv.offsetHeight; };
+  resize();
+  window.addEventListener("resize", resize);
+  const count = window.innerWidth < 640 ? 18 : 30;
+  const pts = Array.from({length:count}, ()=>({
+    x: Math.random()*cv.width,
+    y: Math.random()*cv.height,
+    r: 1 + Math.random()*2.2,
+    vy: -0.15 - Math.random()*0.35,
+    vx: -0.15 + Math.random()*0.3,
+    a: 0.2 + Math.random()*0.55
+  }));
+  (function loop(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      p.x += p.vx; p.y += p.vy;
+      if(p.y < -5){ p.y = cv.height + 5; p.x = Math.random()*cv.width; }
+      if(p.x < -5) p.x = cv.width + 5;
+      if(p.x > cv.width + 5) p.x = -5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(240,217,140,${p.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ================= نمودار راداری (متحرک) ================= */
+function drawRadar(scores){
+  const cv = $("radar"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, cx = W/2, cy = H/2, R = 125;
+  const N = scores.length;
+  const pt = (i, r) => {
+    const a = -Math.PI/2 + i*(2*Math.PI/N);
+    return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  };
+  const start = performance.now(), dur = 900;
+  function frame(now){
+    const t = Math.min(1, (now-start)/dur);
+    const e = 1 - Math.pow(1-t, 3);
+    ctx.clearRect(0,0,W,H);
+    for(let ring=1; ring<=4; ring++){
+      ctx.beginPath();
+      for(let i=0;i<=N;i++){ const [x,y]=pt(i%N, R*ring/4); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      ctx.strokeStyle = ring===4 ? "#3f3f46" : "#26262b"; ctx.lineWidth = ring===4?1.5:1; ctx.stroke();
+    }
+    ctx.font = "bold 13px Dana, Tahoma"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    scores.forEach((x,i)=>{
+      const [x1,y1] = pt(i,R);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x1,y1); ctx.strokeStyle="#26262b"; ctx.stroke();
+      const [lx,ly] = pt(i, R+30);
+      ctx.fillStyle = severity(x.pct).key==="crit" ? "#f87171" : "#e7e5e4";
+      ctx.fillText(x.s.icon + " " + x.s.title, lx, ly);
+    });
+    ctx.beginPath();
+    scores.forEach((x,i)=>{ const [px,py]=pt(i, R*(x.pct/100)*e); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+    ctx.closePath();
+    ctx.fillStyle = "rgba(212,175,55,.22)"; ctx.fill();
+    ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2.5; ctx.stroke();
+    if(t < 1) requestAnimationFrame(frame);
+    else scores.forEach((x,i)=>{
+      const [px,py]=pt(i, R*x.pct/100);
+      ctx.beginPath(); ctx.arc(px,py,4.5,0,7); ctx.fillStyle = severity(x.pct).bar; ctx.fill();
+      ctx.strokeStyle="#0a0a0c"; ctx.lineWidth=1.5; ctx.stroke();
+    });
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= کنفتی طلایی ================= */
+function goldConfetti(){
+  const cv = document.createElement("canvas");
+  cv.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:9999";
+  cv.width = innerWidth; cv.height = innerHeight;
+  document.body.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  const colors = ["#d4af37","#f0d98c","#a8842a","#fff7d6"];
+  const parts = Array.from({length:90}, ()=>({
+    x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.4,
+    w: 5+Math.random()*7, h: 8+Math.random()*10,
+    vy: 2+Math.random()*3.5, vx: -1.5+Math.random()*3,
+    rot: Math.random()*Math.PI, vr: -0.1+Math.random()*0.2,
+    c: colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const t0 = performance.now();
+  const fadeStart = 2400, totalDur = 3900;
+  (function tick(now){
+    const elapsed = now - t0;
+    const alpha = elapsed < fadeStart ? 1 : Math.max(0, 1 - (elapsed - fadeStart) / (totalDur - fadeStart));
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.globalAlpha = alpha;
+    parts.forEach(p=>{
+      p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(elapsed < totalDur) requestAnimationFrame(tick);
+    else cv.remove();
+  })(t0);
+}
+
+/* ================= ثبت درخواست مشاوره ================= */
+async function submitConsult(e){
+  e.preventDefault();
+  const note = $("cNote").value.trim();
+  const err = $("formError");
+  err.classList.add("hidden");
+
+  const btn = $("submitBtn");
+  btn.disabled = true; btn.textContent = "در حال ثبت...";
+  try{
+    const r = await fetch("/api/consultation", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        id: currentRecordId,
+        name: userName,
+        phone: userPhone,
+        bizName,
+        bizType,
+        callTime: selectedCallTime,
+        channels: selectedChannels,
+        note,
+        score: lastOverall,
+        bottleneck: lastBottleneck
+      })
+    });
+    const j = await r.json();
+    if(j.ok){
+      const va = $("voiceAudio"); if(va && !va.paused) va.pause();
+      const bg = $("bgMusic"); if(bg && !bg.paused){ bg.pause(); $("musicFab").classList.remove("playing"); $("musicFabLabel").textContent = "پخش موزیک"; }
+      $("resultScreen").classList.add("hidden");
+      $("successScreen").classList.remove("hidden");
+      window.scrollTo({top:0, behavior:"smooth"});
+      btn.disabled = false; btn.textContent = "ثبت درخواست مشاوره ✓";
+    } else {
+      err.textContent = j.error || "خطا در ثبت درخواست. لطفاً دوباره تلاش کنید.";
+      err.classList.remove("hidden");
+      btn.disabled = false; btn.textContent = "ثبت درخواست مشاوره ✓";
+    }
+  }catch(ex){
+    err.textContent = "ارتباط با سرور برقرار نشد. لطفاً صفحه را از طریق آدرس سرور باز کنید.";
+    err.classList.remove("hidden");
+    btn.disabled = false; btn.textContent = "ثبت درخواست مشاوره ✓";
+  }
+  return false;
+}
+
+function backToReport(){
+  const vid = $("courseVideo"); if(vid && !vid.paused) vid.pause();
+  $("successScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ================= لیست کشویی نوع کسب‌وکار ================= */
+function toggleSelect(e){
+  e.stopPropagation();
+  $("bizTypeSelect").classList.toggle("open");
+}
+function pickBizType(el){
+  document.querySelectorAll(".cs-option").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  bizType = el.dataset.value;
+  $("bizTypeLabel").textContent = bizType;
+  $("bizTypeSelect").classList.remove("open");
+  save();
+}
+document.addEventListener("click", ()=>{ const s = $("bizTypeSelect"); if(s) s.classList.remove("open"); });
+
+/* ================= شروع دوباره ================= */
+function restart(){
+  answers = {}; selectedChannels = []; current = 0; currentRecordId = null;
+  try{ localStorage.removeItem("salesDiagV2"); }catch(e){}
+  const vid = $("courseVideo"); if(vid && !vid.paused) vid.pause();
+  const va = $("voiceAudio"); if(va && !va.paused) va.pause();
+  const bg = $("bgMusic"); if(bg && !bg.paused) bg.pause();
+  $("musicFab").classList.add("hidden");
+  $("musicFab").classList.remove("playing");
+  $("resultScreen").classList.add("hidden");
+  $("successScreen").classList.add("hidden");
+  $("introScreen").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= بارگذاری اولیه ================= */
+load();
+loadSettings();
+initHeroParticles();
+$("courseVideo").addEventListener("play", ()=> trackActivity("تماشای ویدیوی معرفی دوره"));
+$("instaLinkResult").addEventListener("click", ()=> trackActivity("کلیک روی لینک اینستاگرام"));
+$("instaLinkSuccess").addEventListener("click", ()=> trackActivity("کلیک روی لینک اینستاگرام"));
+if(userName) $("uName").value = userName;
+if(userPhone) $("uPhone").value = userPhone;
+if(bizName) $("bizName").value = bizName;
+if(bizType){
+  document.querySelectorAll(".cs-option").forEach(o=>{
+    const on = o.dataset.value === bizType;
+    o.classList.toggle("sel", on);
+    if(on) $("bizTypeLabel").textContent = bizType;
+  });
+}
+</script>
+</body>
+</html>
