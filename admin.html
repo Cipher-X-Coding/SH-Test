@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>پنل مدیریت | آکادمی کسب و کار شهمیر حبیبی</title>
+<link rel="icon" id="favicon" href="/logo.png">
+<style>
+  @font-face{ font-family:'Dana'; src:url('/fonts/Vazirmatn-Regular.ttf') format('truetype'); font-weight:400; font-display:swap; }
+  @font-face{ font-family:'Dana'; src:url('/fonts/Vazirmatn-Bold.ttf') format('truetype'); font-weight:700; font-display:swap; }
+  :root{
+    --bg:#0a0a0c; --card:#141417; --card2:#1a1a1e; --line:#2a2a30;
+    --gold:#d4af37; --gold2:#f0d98c; --gold-dark:#a8842a;
+    --ink:#f5f1e3; --muted:#a8a29e; --red:#f87171; --green:#4ade80; --blue:#60a5fa;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+  body{font-family:'Dana','Vazirmatn',Tahoma,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.8; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px; margin:0 auto; padding:0 16px 60px}
+
+  /* ===== هدر ===== */
+  header.top{display:flex; align-items:center; gap:12px; padding:20px 0 8px; flex-wrap:wrap}
+  header.top img{width:54px; height:54px; object-fit:contain; border-radius:12px}
+  header.top h1{font-size:19px; color:var(--gold2); line-height:1.3}
+  header.top .sub{font-size:12.5px; color:var(--muted)}
+  header.top .spacer{flex:1}
+  .header-actions{display:flex; align-items:center; gap:8px}
+  .icon-btn{
+    width:44px; height:44px; border-radius:12px; border:1.5px solid var(--line);
+    background:var(--card); color:var(--ink); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; transition:.2s;
+  }
+  .icon-btn:hover{border-color:var(--gold); color:var(--gold2); transform:translateY(-1px)}
+  .icon-btn.active{background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#1a1405; border-color:var(--gold)}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-top:16px}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer; font-family:inherit; font-weight:700; font-size:14px; border-radius:12px; padding:10px 18px; transition:.2s; text-decoration:none}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+  .btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold-dark)); color:#1a1405}
+  .btn-gold:hover:not(:disabled){transform:translateY(-1px)}
+  .btn-ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line)}
+  .btn-ghost:hover:not(:disabled){border-color:var(--gold); color:var(--gold2)}
+  .btn-danger{background:transparent; color:var(--red); border:1.5px solid rgba(248,113,113,.4)}
+  .btn-danger:hover:not(:disabled){background:rgba(248,113,113,.1)}
+  .btn-rec{background:rgba(248,113,113,.15); color:var(--red); border:1.5px solid rgba(248,113,113,.5)}
+  .btn-rec.recording{background:var(--red); color:#fff; animation:recPulse 1.2s infinite}
+  @keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.5)} 50%{box-shadow:0 0 0 10px rgba(248,113,113,0)}}
+  .btn-sm{padding:7px 13px; font-size:12.5px; border-radius:10px}
+  .field{margin-top:14px}
+  .field label{display:block; font-weight:700; font-size:13.5px; margin-bottom:6px; color:var(--ink)}
+  .field input, .field textarea{width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; font-family:inherit; font-size:15px; background:#0f0f12; color:var(--ink)}
+  .field textarea{min-height:84px; resize:vertical}
+  .field input:focus, .field textarea:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+  .form-error{background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.4); color:var(--red); border-radius:12px; padding:10px 14px; font-size:13.5px; margin-top:14px}
+  .form-ok{background:rgba(74,222,128,.1); border:1px solid rgba(74,222,128,.4); color:var(--green); border-radius:12px; padding:10px 14px; font-size:13.5px; margin-top:14px}
+  .hidden{display:none !important}
+  .login-box{max-width:420px; margin:60px auto 0; text-align:center}
+  .login-box img{width:110px; height:110px; object-fit:contain; border-radius:14px}
+  .muted{color:var(--muted); font-size:13px}
+
+  /* ===== آمارها ===== */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 10px; text-align:center}
+  .stat b{font-size:26px; color:var(--gold2); display:block; line-height:1.2}
+  .stat span{font-size:12px; color:var(--muted)}
+  .stat.stat-consult{border-color:rgba(74,222,128,.35); background:rgba(74,222,128,.05)}
+  .stat.stat-consult b{color:var(--green)}
+
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px}
+  .toolbar .spacer{flex:1}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:var(--muted); margin-top:12px}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:10px; height:10px; border-radius:50%; display:inline-block}
+  .dot-consult{background:var(--green); box-shadow:0 0 8px rgba(74,222,128,.6)}
+  .dot-diag{background:#64748b}
+
+  /* ===== لیست کشویی اسامی ===== */
+  .lead-list{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+  .lead-item{
+    background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    overflow:hidden; transition:border-color .2s, background .2s;
+    position:relative;
+  }
+  .lead-item.open{overflow:visible}
+  /* رنگ متفاوت برای کسانی که درخواست مشاوره داده‌اند */
+  .lead-item.is-consult{
+    background:linear-gradient(135deg, rgba(74,222,128,.09), rgba(20,20,23,.96) 55%);
+    border-color:rgba(74,222,128,.42);
+    border-right:5px solid var(--green);
+  }
+  .lead-item.is-diag{
+    background:var(--card);
+    border-color:#2a2a32;
+    border-right:5px solid #475569;
+  }
+  .lead-head{
+    width:100%; background:transparent; border:none; color:inherit; font-family:inherit;
+    padding:15px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; text-align:right;
+  }
+  .lead-name{font-size:16px; font-weight:800; color:var(--ink); flex:1; min-width:120px}
+  .lead-item.is-consult .lead-name{color:#ecfdf5}
+  .lead-badges{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .badge{display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:800; white-space:nowrap}
+  .badge-consult{background:rgba(74,222,128,.18); color:var(--green); border:1px solid rgba(74,222,128,.35)}
+  .badge-diag{background:rgba(148,163,184,.14); color:#cbd5e1; border:1px solid rgba(148,163,184,.25)}
+  .badge-partial{background:rgba(251,191,36,.15); color:#fbbf24; border:1px solid rgba(251,191,36,.35)}
+  .badge-new{background:rgba(212,175,55,.22); color:var(--gold2)}
+  .badge-hot{background:rgba(248,113,113,.2); color:#fca5a5; border:1px solid rgba(248,113,113,.45)}
+  .badge-warm{background:rgba(251,191,36,.16); color:#fde68a; border:1px solid rgba(251,191,36,.38)}
+  .badge-cold{background:rgba(96,165,250,.15); color:#93c5fd; border:1px solid rgba(96,165,250,.32)}
+  .badge-crm{background:rgba(168,85,247,.18); color:#d8b4fe; border:1px solid rgba(168,85,247,.38)}
+
+  /* جستجو و فیلتر */
+  .filter-bar{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+  .search-input{
+    width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px;
+    background:var(--card); color:var(--ink); font-family:inherit; font-size:14.5px;
+  }
+  .search-input:focus{outline:none; border-color:var(--gold)}
+  .filter-chips{display:flex; gap:8px; flex-wrap:wrap}
+  .f-chip{
+    background:var(--card); border:1.5px solid var(--line); color:var(--muted);
+    border-radius:999px; padding:6px 14px; font-family:inherit; font-size:12.5px; font-weight:700;
+    cursor:pointer; transition:.18s;
+  }
+  .f-chip:hover{border-color:var(--gold); color:var(--gold2)}
+  .f-chip.active{background:rgba(212,175,55,.18); border-color:var(--gold); color:var(--gold2)}
+
+  /* نمودار آمار گلوگاه‌ها */
+  .bn-chart{margin-top:10px}
+  .bn-row{display:flex; align-items:center; gap:10px; margin:8px 0; font-size:13px}
+  .bn-lbl{width:155px; flex-shrink:0; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bn-track{flex:1; height:12px; background:#222226; border-radius:999px; overflow:hidden}
+  .bn-fill{height:100%; background:linear-gradient(90deg,var(--gold-dark),var(--gold2)); border-radius:999px}
+  .bn-pct{width:56px; text-align:left; font-weight:800; color:var(--gold2); font-size:12.5px}
+
+  /* مینی CRM داخل کارت هر فرد */
+  .crm-box{margin-top:12px; background:rgba(212,175,55,.05); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:12px 14px}
+  .crm-box .crm-title{font-size:12.5px; font-weight:800; color:var(--gold2); margin-bottom:8px; display:block}
+  .crm-grid{display:grid; grid-template-columns:200px 1fr; gap:10px; align-items:start}
+  .crm-box select, .crm-box textarea{
+    width:100%; padding:9px 12px; border:1.5px solid var(--line); border-radius:10px;
+    background:#0f0f12; color:var(--ink); font-family:inherit; font-size:13.5px;
+  }
+  .crm-box textarea{min-height:44px; resize:vertical}
+  .crm-box select:focus, .crm-box textarea:focus{outline:none; border-color:var(--gold)}
+
+  /* لیست کشویی سفارشی وضعیت پیگیری (مشابه صفحه اول) */
+  .custom-select{position:relative}
+  .cs-btn{
+    width:100%; padding:10px 13px; border:1.5px solid var(--line); border-radius:11px;
+    background:#0f0f12; color:var(--ink); font-family:inherit; font-size:13.5px; font-weight:700;
+    display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:.2s;
+  }
+  .cs-btn:hover{border-color:var(--gold)}
+  .custom-select.open .cs-btn{border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+  .cs-chevron{color:var(--gold); font-size:17px; transition:transform .3s ease; display:inline-block}
+  .custom-select.open .cs-chevron{transform:rotate(180deg)}
+  .cs-menu{
+    position:absolute; top:calc(100% + 6px); right:0; left:0; z-index:80;
+    background:#17171b; border:1.5px solid rgba(212,175,55,.4); border-radius:13px;
+    padding:6px; box-shadow:0 18px 40px rgba(0,0,0,.65);
+    opacity:0; transform:translateY(-8px) scale(.98); transform-origin:top center;
+    pointer-events:none; transition:.22s cubic-bezier(.22,1,.36,1);
+  }
+  .custom-select.open .cs-menu{opacity:1; transform:none; pointer-events:auto}
+  .cs-option{
+    padding:9px 12px; border-radius:9px; cursor:pointer; font-size:13.5px;
+    display:flex; align-items:center; justify-content:space-between; transition:.15s;
+  }
+  .cs-option:hover{background:rgba(212,175,55,.12); color:var(--gold2); transform:translateX(-3px)}
+  .cs-option.sel{background:rgba(212,175,55,.16); color:var(--gold2); font-weight:700}
+  .cs-check{color:var(--gold); opacity:0; transition:.2s}
+  .cs-option.sel .cs-check{opacity:1}
+  @media(max-width:640px){ .crm-grid{grid-template-columns:1fr} }
+
+  /* تایم‌لاین فعالیت‌های کاربر */
+  .timeline-box{margin-top:12px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+  .timeline-box .tl-title{font-size:12.5px; font-weight:800; color:var(--gold2); margin-bottom:8px; display:block}
+  .tl-list{list-style:none; position:relative; padding-right:16px}
+  .tl-list::before{content:""; position:absolute; right:4px; top:6px; bottom:6px; width:2px; background:rgba(212,175,55,.28)}
+  .tl-list li{position:relative; font-size:13px; color:var(--ink); padding:4px 0; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .tl-list li::before{content:""; position:absolute; right:-15px; top:11px; width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 6px rgba(212,175,55,.6)}
+  .tl-list li .tl-time{font-size:11.5px; color:var(--muted); direction:ltr}
+  .score-pill{display:inline-block; min-width:38px; text-align:center; padding:3px 10px; border-radius:999px; font-weight:800; font-size:12.5px}
+  .sp-low{background:rgba(248,113,113,.15); color:var(--red)}
+  .sp-mid{background:rgba(251,191,36,.15); color:#fbbf24}
+  .sp-high{background:rgba(74,222,128,.15); color:var(--green)}
+  .lead-chev{color:var(--muted); font-size:16px; transition:transform .25s ease; flex-shrink:0}
+  .lead-item.open .lead-chev{transform:rotate(180deg); color:var(--gold2)}
+
+  .lead-body{
+    display:none; padding:0 16px 16px; border-top:1px solid rgba(255,255,255,.07);
+    background:rgba(10,10,12,.45);
+  }
+  .lead-item.open .lead-body{display:block; animation:fadeIn .22s ease}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+  .detail-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:14px}
+  .detail-box{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px}
+  .detail-box small{display:block; font-size:11.5px; color:var(--muted); margin-bottom:2px}
+  .detail-box b{font-size:14px; color:var(--ink)}
+  a.tel{color:var(--gold2); text-decoration:none; font-weight:800; direction:ltr; display:inline-block}
+  .lead-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; justify-content:flex-end}
+
+  /* ===== تنظیمات کشویی (آکاردئون) ===== */
+  .settings-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap}
+  .settings-head h2{font-size:18px; color:var(--gold2)}
+  .acc-list{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+  .acc-item{background:var(--card); border:1.5px solid var(--line); border-radius:14px; overflow:hidden; transition:border-color .2s}
+  .acc-item.open{border-color:rgba(212,175,55,.45)}
+  .acc-head{
+    width:100%; background:transparent; border:none; color:var(--ink); font-family:inherit;
+    padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    cursor:pointer; font-size:15.5px; font-weight:800; text-align:right;
+  }
+  .acc-head:hover{color:var(--gold2)}
+  .acc-chev{color:var(--gold); font-size:18px; transition:transform .25s ease}
+  .acc-item.open .acc-chev{transform:rotate(180deg)}
+  .acc-body{display:none; padding:0 18px 18px; border-top:1px solid var(--line)}
+  .acc-item.open .acc-body{display:block; animation:fadeIn .22s ease}
+
+  .media-box{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:12px}
+  .media-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .logo-preview{width:76px; height:76px; object-fit:contain; border-radius:12px; background:#0f0f12; border:1px solid var(--line); padding:6px}
+  audio.preview-audio{width:100%; margin-top:10px; height:40px}
+  video.preview-video{width:100%; max-height:240px; margin-top:10px; border-radius:12px; background:#000}
+  .rec-timer{font-size:13px; font-weight:800; color:var(--red); direction:ltr}
+  .empty{text-align:center; color:var(--muted); padding:40px 10px; font-size:15px}
+
+  @media(max-width:640px){
+    body{font-size:15.5px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    header.top h1{font-size:17.5px}
+    header.top .sub{font-size:12.5px}
+    .lead-name{font-size:16px}
+    .acc-head{font-size:15.5px; padding:15px}
+    .field input, .field textarea{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== صفحه ورود ===== -->
+  <div id="loginScreen" class="card login-box">
+    <img id="loginLogo" src="/logo.png" alt="آکادمی کسب و کار شهمیر حبیبی">
+    <h2 style="color:var(--gold2); margin-top:10px">پنل مدیریت</h2>
+    <p class="muted">آکادمی کسب و کار شهمیر حبیبی</p>
+    <form onsubmit="return doLogin(event)">
+      <div class="field" style="text-align:right">
+        <label for="pwd">رمز عبور</label>
+        <input type="password" id="pwd" placeholder="رمز عبور پنل را وارد کنید" autocomplete="current-password">
+      </div>
+      <p class="form-error hidden" id="loginError"></p>
+      <div style="margin-top:18px"><button class="btn btn-gold" style="width:100%" id="loginBtn">ورود به پنل</button></div>
+    </form>
+    <p style="margin-top:14px"><a href="/" style="color:var(--gold2); font-size:13px">← بازگشت به ابزار عارضه‌یابی</a></p>
+  </div>
+
+  <!-- ===== داشبورد ===== -->
+  <div id="dashScreen" class="hidden">
+    <header class="top">
+      <img id="dashLogo" src="/logo.png" alt="آکادمی کسب و کار شهمیر حبیبی">
+      <div>
+        <h1>پنل مدیریت</h1>
+        <div class="sub">آکادمی کسب و کار شهمیر حبیبی</div>
+      </div>
+      <div class="spacer"></div>
+      <!-- دکمه‌های بالا گوشه سمت چپ -->
+      <div class="header-actions">
+        <button class="icon-btn" onclick="loadList()" title="بروزرسانی">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsIconBtn" onclick="toggleSettingsView()" title="تنظیمات">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn" onclick="doLogout()" title="خروج">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== نمای لیست اسامی و آمارها ===== -->
+    <div id="viewList">
+      <div class="stats">
+        <div class="stat"><b id="stTotal">۰</b><span>کل عارضه‌یابی‌ها</span></div>
+        <div class="stat stat-consult"><b id="stConsult">۰</b><span>درخواست مشاوره</span></div>
+        <div class="stat"><b id="stNew">۰</b><span>جدید (خوانده‌نشده)</span></div>
+        <div class="stat"><b id="stAvg">۰</b><span>میانگین امتیاز</span></div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-gold btn-sm" onclick="exportCSV()">📥 خروجی اکسل (CSV)</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleAnalytics()">📊 آمار گلوگاه‌ها و قیف ریزش</button>
+        <div class="spacer"></div>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ حذف همه</button>
+      </div>
+
+      <!-- نمودار آمار کلی گلوگاه‌ها + داشبورد قیف ریزش -->
+      <div class="card hidden" id="analyticsCard" style="margin-top:12px; padding:18px">
+        <h3 style="font-size:15.5px; color:var(--gold2); margin-bottom:4px">📉 قیف ریزش کاربران (Drop-off)</h3>
+        <p class="muted" style="font-size:12.5px">مسیر تبدیل کاربران از لحظه شروع عارضه‌یابی تا ثبت درخواست مشاوره.</p>
+        <div id="dropoffChart" class="bn-chart" style="margin-bottom:20px"></div>
+
+        <hr style="border:none; border-top:1px solid var(--line); margin:16px 0">
+
+        <h3 style="font-size:15.5px; color:var(--gold2); margin-bottom:4px">📊 بیشترین گلوگاه‌های شناسایی‌شده در بین کاربران</h3>
+        <p class="muted" style="font-size:12.5px">این آمار نشان می‌دهد مخاطبان شما بیشتر در کدام مرحله فروش مشکل دارند.</p>
+        <div id="bnChart" class="bn-chart"></div>
+      </div>
+
+      <!-- جستجو و فیلتر سریع -->
+      <div class="filter-bar">
+        <input type="search" id="searchInput" class="search-input" placeholder="🔍 جستجو بر اساس نام، شماره تماس، نام کسب‌وکار یا گلوگاه..." oninput="applyFilters()">
+        <div class="filter-chips" id="filterChips">
+          <button type="button" class="f-chip active" data-f="all" onclick="setFilter('all', this)">همه</button>
+          <button type="button" class="f-chip" data-f="hot" onclick="setFilter('hot', this)">🔥 لید داغ (A)</button>
+          <button type="button" class="f-chip" data-f="consult" onclick="setFilter('consult', this)">📞 درخواست مشاوره</button>
+          <button type="button" class="f-chip" data-f="warm" onclick="setFilter('warm', this)">⚡ نیمه‌گرم (B)</button>
+          <button type="button" class="f-chip" data-f="partial" onclick="setFilter('partial', this)">⏳ ناتمام (C)</button>
+          <button type="button" class="f-chip" data-f="unread" onclick="setFilter('unread', this)">🔔 خوانده‌نشده</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot dot-consult"></i> درخواست مشاوره داده</span>
+        <span><i class="dot dot-diag"></i> فقط عارضه‌یابی انجام داده</span>
+      </div>
+
+      <div id="leadList" class="lead-list"></div>
+      <div id="emptyBox" class="card empty hidden">هنوز آماری ثبت نشده است. 📭</div>
+    </div>
+
+    <!-- ===== نمای تنظیمات (کشویی) ===== -->
+    <div id="viewSettings" class="hidden">
+      <div class="settings-head">
+        <h2>⚙️ تنظیمات سایت و رسانه‌ها</h2>
+        <button class="btn btn-ghost btn-sm" onclick="toggleSettingsView(false)">← بازگشت به لیست</button>
+      </div>
+
+      <p class="form-ok hidden" id="setOk"></p>
+      <p class="form-error hidden" id="setErr"></p>
+
+      <div class="acc-list">
+        <!-- ۱. لوگو -->
+        <div class="acc-item" id="acc-logo">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-logo')">
+            <span>🖼️ لوگوی سایت</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">لوگوی نمایش‌داده‌شده در بالای صفحه عارضه‌یابی و پنل مدیریت.</p>
+            <div class="media-box">
+              <div class="media-row">
+                <img id="setLogoPreview" class="logo-preview" src="/logo.png" alt="لوگو">
+                <div style="flex:1">
+                  <input type="file" id="logoFile" accept="image/*" style="display:none" onchange="uploadMedia('logo', this)">
+                  <div class="media-row">
+                    <button class="btn btn-gold btn-sm" onclick="$('logoFile').click()">📤 آپلود لوگوی جدید</button>
+                    <button class="btn btn-ghost btn-sm" onclick="resetMedia('resetLogo')">بازگردانی پیش‌فرض</button>
+                  </div>
+                  <p class="muted" style="font-size:12px; margin-top:6px">فرمت‌های مجاز: PNG, JPG, WEBP, SVG</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۲. موزیک پس‌زمینه -->
+        <div class="acc-item" id="acc-music">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-music')">
+            <span>🎵 موزیک ملایم پس‌زمینه</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">هنگام پاسخ به سوالات با صدای ملایم پخش می‌شود تا مخاطب حوصله‌اش سر نرود.</p>
+            <div class="media-box">
+              <input type="file" id="musicFile" accept="audio/*" style="display:none" onchange="uploadMedia('music', this)">
+              <div class="media-row">
+                <button class="btn btn-gold btn-sm" onclick="$('musicFile').click()">📤 آپلود موزیک (MP3/WAV)</button>
+                <button class="btn btn-danger btn-sm hidden" id="clearMusicBtn" onclick="resetMedia('clearMusic')">🗑️ حذف موزیک</button>
+              </div>
+              <audio id="musicPreview" class="preview-audio hidden" controls></audio>
+              <p class="muted" id="musicStatus" style="font-size:12px; margin-top:6px">موزیکی تنظیم نشده است.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۳. ویس انتهای گزارش -->
+        <div class="acc-item" id="acc-voice">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-voice')">
+            <span>🎙️ ویس توضیحات انتهای گزارش</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">این ویس به انتهای بخش تحلیل گزارش اضافه می‌شود تا مخاطب بتواند پخش کند.</p>
+            <div class="media-box">
+              <div class="media-row">
+                <button type="button" class="btn btn-rec btn-sm" id="recBtn" onclick="toggleRecord()">🔴 ضبط ویس مستقیم</button>
+                <span class="rec-timer hidden" id="recTimer">00:00</span>
+                <input type="file" id="voiceFile" accept="audio/*" style="display:none" onchange="uploadMedia('voice', this)">
+                <button type="button" class="btn btn-gold btn-sm" onclick="$('voiceFile').click()">📤 آپلود فایل ویس</button>
+                <button type="button" class="btn btn-danger btn-sm hidden" id="clearVoiceBtn" onclick="resetMedia('clearVoice')">🗑️ حذف ویس</button>
+              </div>
+              <audio id="voicePreview" class="preview-audio hidden" controls></audio>
+              <p class="muted" id="voiceStatus" style="font-size:12px; margin-top:6px">ویسی ثبت نشده است.</p>
+            </div>
+            <div class="field">
+              <label for="setVoiceTitle">عنوان ویس</label>
+              <input type="text" id="setVoiceTitle" placeholder="مثلاً: پیام صوتی استاد شهمیر حبیبی برای شما">
+            </div>
+            <div class="field">
+              <label for="setVoiceDesc">توضیحات ویس</label>
+              <textarea id="setVoiceDesc" placeholder="توضیح کوتاهی که زیر عنوان ویس نمایش داده می‌شود..."></textarea>
+            </div>
+            <div style="margin-top:12px; text-align:left">
+              <button class="btn btn-gold btn-sm" onclick="saveTextSettings()">💾 ذخیره عنوان و توضیحات ویس</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۴. ویدیوی دوره -->
+        <div class="acc-item" id="acc-video">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-video')">
+            <span>🎬 ویدیوی دوره (بعد از ثبت مشاوره)</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">بعد از ثبت موفق درخواست مشاوره، این ویدیو در صفحه موفقیت نمایش داده می‌شود.</p>
+            <div class="media-box">
+              <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" style="display:none" onchange="uploadMedia('video', this)">
+              <div class="media-row">
+                <button class="btn btn-gold btn-sm" onclick="$('videoFile').click()">📤 آپلود ویدیوی دوره (MP4)</button>
+                <button class="btn btn-danger btn-sm hidden" id="clearVideoBtn" onclick="resetMedia('clearVideo')">🗑️ حذف ویدیو</button>
+              </div>
+              <video id="videoPreview" class="preview-video hidden" controls></video>
+              <p class="muted" id="videoStatus" style="font-size:12px; margin-top:6px">ویدیویی آپلود نشده است.</p>
+            </div>
+            <div class="field">
+              <label for="setVideoTitle">عنوان ویدیو</label>
+              <input type="text" id="setVideoTitle" placeholder="معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی">
+            </div>
+            <div style="margin-top:12px; text-align:left">
+              <button class="btn btn-gold btn-sm" onclick="saveTextSettings()">💾 ذخیره عنوان ویدیو</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۵. لینک اینستاگرام -->
+        <div class="acc-item" id="acc-insta">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-insta')">
+            <span>📸 لینک اینستاگرام</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">آیکون اینستاگرام در انتهای گزارش و زیر فرم مشاوره به این لینک متصل می‌شود.</p>
+            <div class="field">
+              <label for="setInstaUrl">آدرس صفحه اینستاگرام</label>
+              <input type="url" id="setInstaUrl" dir="ltr" style="text-align:left" placeholder="https://instagram.com/shahmirhabibi">
+            </div>
+            <div style="margin-top:12px; text-align:left">
+              <button class="btn btn-gold btn-sm" onclick="saveTextSettings()">💾 ذخیره لینک اینستاگرام</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۶. پیام ظرفیت محدود مشاوره -->
+        <div class="acc-item" id="acc-urgency">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-urgency')">
+            <span>⏳ پیام ظرفیت محدود / اولویت مشاوره</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">نمایش نوتیفیکیشن ظریف در بخش درخواست مشاوره برای افزایش نرخ ثبت درخواست.</p>
+            <div class="field" style="display:flex; align-items:center; gap:10px">
+              <input type="checkbox" id="setShowUrgency" style="width:20px; height:20px; accent-color:var(--gold)">
+              <label for="setShowUrgency" style="margin:0; cursor:pointer">نمایش پیام ظرفیت محدود فعال باشد</label>
+            </div>
+            <div class="field">
+              <label for="setUrgencyText">متن پیام</label>
+              <input type="text" id="setUrgencyText" placeholder="ظرفیت مشاوره رایگان امروز محدود است — اولویت با درخواست‌های ثبت‌شده">
+            </div>
+            <div style="margin-top:12px; text-align:left">
+              <button class="btn btn-gold btn-sm" onclick="saveTextSettings()">💾 ذخیره تنظیمات پیام</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۷. تغییر رمز عبور پنل مدیریت -->
+        <div class="acc-item" id="acc-pwd">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-pwd')">
+            <span>🔐 تغییر رمز عبور پنل مدیریت</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">رمز ورود به پنل مدیریت را می‌توانید مستقیماً از اینجا تغییر دهید.</p>
+            <div class="field">
+              <label for="curPwd">رمز عبور فعلی</label>
+              <input type="password" id="curPwd" placeholder="رمز فعلی را وارد کنید">
+            </div>
+            <div class="field">
+              <label for="newPwd">رمز عبور جدید (حداقل ۴ کاراکتر)</label>
+              <input type="password" id="newPwd" placeholder="رمز جدید را وارد کنید">
+            </div>
+            <div style="margin-top:12px; text-align:left">
+              <button class="btn btn-gold btn-sm" onclick="changePassword()">🔐 ثبت رمز جدید</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let settingsOpen = false;
+let allItems = [];
+let activeFilter = 'all';
+const CRM_STATUSES = ['جدید', 'تماس گرفته شد', 'پاسخ نداد', 'جلسه ست شد', 'تبدیل به مشتری شد', 'منصرف شد'];
+
+function getLeadGrade(x){
+  if(x.consultRequested === true) return { key:'hot', label:'🔥 داغ A', cls:'badge-hot' };
+  if(x.completed !== false) return { key:'warm', label:'⚡ نیمه‌گرم B', cls:'badge-warm' };
+  return { key:'cold', label:'🧊 سرد C', cls:'badge-cold' };
+}
+
+function toggleAnalytics(){
+  $("analyticsCard").classList.toggle("hidden");
+}
+
+function setFilter(f, btn){
+  activeFilter = f;
+  document.querySelectorAll("#filterChips .f-chip").forEach(c => c.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  applyFilters();
+}
+
+function applyFilters(){
+  const q = ($("searchInput").value || "").trim().toLowerCase();
+  const filtered = allItems.filter(x => {
+    const g = getLeadGrade(x);
+    if(activeFilter === 'hot' && g.key !== 'hot') return false;
+    if(activeFilter === 'consult' && x.consultRequested !== true) return false;
+    if(activeFilter === 'warm' && g.key !== 'warm') return false;
+    if(activeFilter === 'partial' && x.completed !== false) return false;
+    if(activeFilter === 'unread' && x.read) return false;
+    if(q){
+      const hay = `${x.name||''} ${x.phone||''} ${x.bizName||''} ${x.bottleneck||''} ${x.crmStatus||''}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  renderList(filtered);
+}
+
+function getToken(){ try{ return sessionStorage.getItem('admin_token') || ''; }catch(e){ return ''; } }
+function setToken(t){ try{ if(t) sessionStorage.setItem('admin_token', t); else sessionStorage.removeItem('admin_token'); }catch(e){} }
+
+async function api(path, opts = {}){
+  const headers = { ...(opts.headers || {}) };
+  const t = getToken();
+  if(t) headers['X-Admin-Token'] = t;
+  return await fetch(path, { credentials:'same-origin', ...opts, headers });
+}
+
+function toggleSettingsView(force){
+  settingsOpen = typeof force === 'boolean' ? force : !settingsOpen;
+  $("viewList").classList.toggle("hidden", settingsOpen);
+  $("viewSettings").classList.toggle("hidden", !settingsOpen);
+  $("settingsIconBtn").classList.toggle("active", settingsOpen);
+  if(settingsOpen) loadSettings();
+}
+
+function toggleAcc(id){
+  const el = $(id);
+  const wasOpen = el.classList.contains("open");
+  document.querySelectorAll(".acc-item").forEach(a => a.classList.remove("open"));
+  if(!wasOpen) el.classList.add("open");
+}
+
+function toggleLead(id){
+  const el = $("lead-" + id);
+  if(el) el.classList.toggle("open");
+}
+
+async function doLogin(e){
+  e.preventDefault();
+  const pwd = $("pwd").value;
+  const err = $("loginError"); err.classList.add("hidden");
+  const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "در حال ورود...";
+  try{
+    const r = await api("/api/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({password: pwd}) });
+    const j = await r.json();
+    if(j.ok){
+      if(j.token) setToken(j.token);
+      showDash();
+    }
+    else { err.textContent = j.error || "خطا در ورود."; err.classList.remove("hidden"); }
+  }catch(ex){ err.textContent = "ارتباط با سرور برقرار نشد."; err.classList.remove("hidden"); }
+  btn.disabled = false; btn.textContent = "ورود به پنل";
+  return false;
+}
+
+async function doLogout(){
+  await api("/api/admin/logout", { method:"POST" });
+  setToken('');
+  $("dashScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("pwd").value = "";
+}
+
+function showDash(){
+  $("loginScreen").classList.add("hidden");
+  $("dashScreen").classList.remove("hidden");
+  loadList();
+  loadSettings();
+}
+
+async function loadList(){
+  const r = await api("/api/admin/list");
+  if(r.status === 401){ $("dashScreen").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); return; }
+  const j = await r.json();
+  render(j.items || []);
+}
+
+function render(items){
+  allItems = items;
+  const total = items.length;
+  const consultCount = items.filter(x => x.consultRequested === true).length;
+  const newCount = items.filter(x => !x.read).length;
+  const avg = total ? Math.round(items.reduce((a,x)=>a+(x.score||0),0)/total) : 0;
+
+  $("stTotal").textContent = total;
+  $("stConsult").textContent = consultCount;
+  $("stNew").textContent = newCount;
+  $("stAvg").textContent = avg;
+
+  // محاسبه قیف ریزش کاربران (Drop-off)
+  const started = total;
+  const reachedMid = items.filter(x => (x.progressPct || 0) >= 50 || x.completed !== false).length;
+  const completedCnt = items.filter(x => x.completed !== false).length;
+  const playedVoice = items.filter(x => Array.isArray(x.events) && x.events.some(e => (e.text || '').includes('صوتی'))).length;
+  const consultCnt = consultCount;
+  const dropSteps = [
+    { lbl: '۱. شروع عارضه‌یابی', cnt: started },
+    { lbl: '۲. رسیدن به نیمه راه (۵۰٪+)', cnt: reachedMid },
+    { lbl: '۳. تکمیل و مشاهده گزارش', cnt: completedCnt },
+    { lbl: '۴. پخش پیام صوتی گزارش', cnt: playedVoice },
+    { lbl: '۵. ثبت درخواست مشاوره', cnt: consultCnt }
+  ];
+  $("dropoffChart").innerHTML = started
+    ? dropSteps.map(st => {
+        const pct = Math.round(st.cnt / started * 100);
+        return `<div class="bn-row">
+          <span class="bn-lbl" style="width:185px">${st.lbl}</span>
+          <div class="bn-track"><div class="bn-fill" style="width:${pct}%"></div></div>
+          <span class="bn-pct">${pct}٪ (${st.cnt})</span>
+        </div>`;
+      }).join("")
+    : '<p class="muted" style="padding:10px 0">هنوز کاربری عارضه‌یابی را شروع نکرده است.</p>';
+
+  // محاسبه نمودار بیشترین گلوگاه‌ها
+  const bnCounts = {};
+  let bnTotal = 0;
+  items.forEach(x => {
+    if(x.bottleneck){
+      bnCounts[x.bottleneck] = (bnCounts[x.bottleneck] || 0) + 1;
+      bnTotal++;
+    }
+  });
+  const bnSorted = Object.entries(bnCounts).sort((a,b) => b[1] - a[1]);
+  $("bnChart").innerHTML = bnSorted.length
+    ? bnSorted.map(([lbl, cnt]) => {
+        const pct = Math.round(cnt / bnTotal * 100);
+        return `<div class="bn-row">
+          <span class="bn-lbl">${escapeHtml(lbl)}</span>
+          <div class="bn-track"><div class="bn-fill" style="width:${pct}%"></div></div>
+          <span class="bn-pct">${pct}٪ (${cnt})</span>
+        </div>`;
+      }).join("")
+    : '<p class="muted" style="padding:10px 0">هنوز داده کافی برای نمودار گلوگاه‌ها ثبت نشده است.</p>';
+
+  applyFilters();
+}
+
+function renderList(items){
+  $("emptyBox").classList.toggle("hidden", items.length > 0);
+  $("leadList").innerHTML = items.map(x => {
+    const isConsult = x.consultRequested === true;
+    const isCompleted = x.completed !== false;
+    const prog = typeof x.progressPct === 'number' ? x.progressPct : (isCompleted ? 100 : 0);
+    const sp = x.score <= 45 ? "sp-low" : x.score <= 65 ? "sp-mid" : "sp-high";
+    const chStr = Array.isArray(x.channels) && x.channels.length ? x.channels.join("، ") : "—";
+    const events = Array.isArray(x.events) ? x.events : [];
+    const grade = getLeadGrade(x);
+    const crmSt = x.crmStatus || 'جدید';
+    const statusBadge = isConsult
+      ? '<span class="badge badge-consult">📞 درخواست مشاوره</span>'
+      : isCompleted
+        ? '<span class="badge badge-diag">📊 عارضه‌یابی کامل</span>'
+        : `<span class="badge badge-partial">⏳ ناتمام (${prog}٪)</span>`;
+    return `
+      <div class="lead-item ${isConsult ? 'is-consult' : 'is-diag'}" id="lead-${escapeHtml(x.id)}">
+        <button type="button" class="lead-head" onclick="toggleLead('${escapeHtml(x.id)}')">
+          <span class="lead-name">${escapeHtml(x.name)}</span>
+          <span class="lead-badges">
+            <span class="badge ${grade.cls}">${grade.label}</span>
+            ${!x.read ? '<span class="badge badge-new">جدید</span>' : ''}
+            ${crmSt !== 'جدید' ? `<span class="badge badge-crm">${escapeHtml(crmSt)}</span>` : ''}
+            ${statusBadge}
+            ${isCompleted ? `<span class="score-pill ${sp}">${x.score || 0}٪</span>` : ''}
+          </span>
+          <span class="lead-chev">▾</span>
+        </button>
+        <div class="lead-body">
+          <div class="detail-grid">
+            <div class="detail-box"><small>شماره تماس</small><b><a class="tel" href="tel:${escapeHtml(x.phone)}">${escapeHtml(x.phone || "—")}</a></b></div>
+            <div class="detail-box"><small>بازه زمانی تماس</small><b>${escapeHtml(x.callTime || "—")}</b></div>
+            <div class="detail-box"><small>نام کسب‌وکار</small><b>${escapeHtml(x.bizName || "—")}</b></div>
+            <div class="detail-box"><small>نوع کسب‌وکار</small><b>${escapeHtml(x.bizType || "—")}</b></div>
+            <div class="detail-box"><small>میزان پیشرفت / آخرین مرحله</small><b>${prog}٪ — ${escapeHtml(x.stageTitle || (isCompleted ? "تکمیل‌شده" : "شروع‌شده"))}</b></div>
+            <div class="detail-box"><small>گلوگاه اصلی</small><b>${escapeHtml(x.bottleneck || "—")}</b></div>
+            <div class="detail-box"><small>کانال‌های ارتباطی</small><b>${escapeHtml(chStr)}</b></div>
+            <div class="detail-box"><small>تاریخ شروع</small><b>${new Date(x.date).toLocaleString("fa-IR")}</b></div>
+            <div class="detail-box"><small>آخرین فعالیت</small><b>${new Date(x.lastActive || x.date).toLocaleString("fa-IR")}</b></div>
+          </div>
+          ${x.note ? `<div class="detail-box" style="margin-top:10px"><small>توضیحات کاربر</small><b>${escapeHtml(x.note)}</b></div>` : ''}
+
+          <!-- مینی CRM: وضعیت پیگیری و یادداشت داخلی ادمین -->
+          <div class="crm-box">
+            <span class="crm-title">🗂️ وضعیت پیگیری و یادداشت داخلی تیم فروش (CRM)</span>
+            <div class="crm-grid">
+              <div class="custom-select" id="crm-sel-${escapeHtml(x.id)}" data-value="${escapeHtml(crmSt)}">
+                <button type="button" class="cs-btn" onclick="toggleCrmSelect(event, '${escapeHtml(x.id)}')">
+                  <span id="crm-lbl-${escapeHtml(x.id)}">${escapeHtml(crmSt)}</span>
+                  <span class="cs-chevron">▾</span>
+                </button>
+                <div class="cs-menu">
+                  ${CRM_STATUSES.map(st => `<div class="cs-option ${crmSt === st ? 'sel' : ''}" onclick="pickCrmStatus('${escapeHtml(x.id)}', '${st}', this)">${st}<span class="cs-check">✓</span></div>`).join("")}
+                </div>
+              </div>
+              <textarea id="crm-note-${escapeHtml(x.id)}" placeholder="یادداشت خصوصی درباره تماس یا جلسه...">${escapeHtml(x.adminNote || '')}</textarea>
+            </div>
+            <div style="margin-top:8px; text-align:left">
+              <button class="btn btn-gold btn-sm" onclick="saveCrm('${escapeHtml(x.id)}')">💾 ذخیره وضعیت پیگیری</button>
+            </div>
+          </div>
+
+          ${events.length ? `
+            <div class="timeline-box">
+              <span class="tl-title">🧭 تاریخچه کامل فعالیت‌های کاربر:</span>
+              <ul class="tl-list">
+                ${events.map(ev => `<li><span>${escapeHtml(ev.text)}</span><span class="tl-time">${new Date(ev.time).toLocaleTimeString("fa-IR", {hour:'2-digit', minute:'2-digit'})}</span></li>`).join("")}
+              </ul>
+            </div>` : ''}
+          <div class="lead-actions">
+            ${isCompleted ? `<button class="btn btn-gold btn-sm" onclick="downloadReport('${escapeHtml(x.id)}')">📥 دانلود گزارش کامل</button>` : ''}
+            ${x.read ? '' : `<button class="btn btn-ghost btn-sm" onclick="markRead('${escapeHtml(x.id)}')">خواندم ✓</button>`}
+            <button class="btn btn-danger btn-sm" onclick="delItem('${escapeHtml(x.id)}')">🗑️ حذف</button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function toggleCrmSelect(e, id){
+  e.stopPropagation();
+  const target = $("crm-sel-" + id);
+  const wasOpen = target.classList.contains("open");
+  document.querySelectorAll(".custom-select.open").forEach(el => el.classList.remove("open"));
+  if(!wasOpen) target.classList.add("open");
+}
+
+function pickCrmStatus(id, val, el){
+  const wrap = $("crm-sel-" + id);
+  wrap.dataset.value = val;
+  $("crm-lbl-" + id).textContent = val;
+  wrap.querySelectorAll(".cs-option").forEach(o => o.classList.remove("sel"));
+  el.classList.add("sel");
+  wrap.classList.remove("open");
+}
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".custom-select.open").forEach(el => el.classList.remove("open"));
+});
+
+async function saveCrm(id){
+  const crmStatus = $("crm-sel-" + id).dataset.value || 'جدید';
+  const adminNote = $("crm-note-" + id).value;
+  await api("/api/admin/crm", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ id, crmStatus, adminNote })
+  });
+  loadList();
+}
+
+async function changePassword(){
+  const currentPassword = $("curPwd").value;
+  const newPassword = $("newPwd").value;
+  showSetMsg("", "");
+  try{
+    const r = await api("/api/admin/password", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    const j = await r.json();
+    if(j.ok){
+      $("curPwd").value = ""; $("newPwd").value = "";
+      showSetMsg("✅ رمز عبور پنل با موفقیت تغییر یافت.", "");
+    } else {
+      showSetMsg("", j.error || "خطا در تغییر رمز.");
+    }
+  }catch(ex){
+    showSetMsg("", "خطا در ارتباط با سرور.");
+  }
+}
+
+function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function markRead(id){
+  await api("/api/admin/read", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id}) });
+  loadList();
+}
+async function delItem(id){
+  if(!confirm("این مورد حذف شود؟")) return;
+  await api("/api/admin/delete", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id}) });
+  loadList();
+}
+async function clearAll(){
+  if(!confirm("همه‌ی آمارها و درخواست‌ها حذف شوند؟ این کار قابل بازگشت نیست.")) return;
+  await api("/api/admin/clear", { method:"POST" });
+  loadList();
+}
+function exportCSV(){
+  const t = getToken();
+  window.location.href = "/api/admin/export" + (t ? "?token=" + encodeURIComponent(t) : "");
+}
+function downloadReport(id){
+  const t = getToken();
+  window.location.href = "/api/admin/report/" + encodeURIComponent(id) + (t ? "?token=" + encodeURIComponent(t) : "");
+}
+
+/* ================= تنظیمات و آپلود رسانه ================= */
+function showSetMsg(okText, errText){
+  const ok = $("setOk"), err = $("setErr");
+  ok.classList.add("hidden"); err.classList.add("hidden");
+  if(okText){ ok.textContent = okText; ok.classList.remove("hidden"); }
+  if(errText){ err.textContent = errText; err.classList.remove("hidden"); }
+}
+
+function applySettingsUI(s){
+  if(!s) return;
+  const logo = s.logoUrl || "/logo.png";
+  $("loginLogo").src = logo;
+  $("dashLogo").src = logo;
+  $("setLogoPreview").src = logo;
+  $("favicon").href = logo;
+
+  $("setVoiceTitle").value = s.voiceTitle || "";
+  $("setVoiceDesc").value = s.voiceDesc || "";
+  $("setInstaUrl").value = s.instagramUrl || "";
+  $("setVideoTitle").value = s.videoTitle || "";
+  $("setShowUrgency").checked = !!s.showUrgency;
+  $("setUrgencyText").value = s.urgencyText || "";
+
+  if(s.musicUrl){
+    $("musicPreview").src = s.musicUrl;
+    $("musicPreview").classList.remove("hidden");
+    $("clearMusicBtn").classList.remove("hidden");
+    $("musicStatus").textContent = "موزیک پس‌زمینه فعال است.";
+  } else {
+    $("musicPreview").classList.add("hidden");
+    $("clearMusicBtn").classList.add("hidden");
+    $("musicStatus").textContent = "موزیکی تنظیم نشده است.";
+  }
+
+  if(s.voiceUrl){
+    $("voicePreview").src = s.voiceUrl;
+    $("voicePreview").classList.remove("hidden");
+    $("clearVoiceBtn").classList.remove("hidden");
+    $("voiceStatus").textContent = "ویس گزارش فعال است.";
+  } else {
+    $("voicePreview").classList.add("hidden");
+    $("clearVoiceBtn").classList.add("hidden");
+    $("voiceStatus").textContent = "ویسی ثبت نشده است.";
+  }
+
+  if(s.videoUrl){
+    $("videoPreview").src = s.videoUrl;
+    $("videoPreview").classList.remove("hidden");
+    $("clearVideoBtn").classList.remove("hidden");
+    $("videoStatus").textContent = "ویدیوی دوره فعال است.";
+  } else {
+    $("videoPreview").classList.add("hidden");
+    $("clearVideoBtn").classList.add("hidden");
+    $("videoStatus").textContent = "ویدیویی آپلود نشده است.";
+  }
+}
+
+async function loadSettings(){
+  try{
+    const r = await api("/api/settings");
+    const j = await r.json();
+    if(j.ok) applySettingsUI(j.settings);
+  }catch(e){}
+}
+
+async function saveTextSettings(){
+  showSetMsg("", "");
+  try{
+    const r = await api("/api/admin/settings", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        voiceTitle: $("setVoiceTitle").value,
+        voiceDesc: $("setVoiceDesc").value,
+        instagramUrl: $("setInstaUrl").value,
+        videoTitle: $("setVideoTitle").value,
+        showUrgency: $("setShowUrgency").checked,
+        urgencyText: $("setUrgencyText").value
+      })
+    });
+    const j = await r.json();
+    if(j.ok){ applySettingsUI(j.settings); showSetMsg("✅ تنظیمات با موفقیت ذخیره شد.", ""); }
+    else showSetMsg("", j.error || "خطا در ذخیره تنظیمات.");
+  }catch(ex){ showSetMsg("", "خطا در ارتباط با سرور."); }
+}
+
+async function resetMedia(flag){
+  showSetMsg("", "");
+  try{
+    const r = await api("/api/admin/settings", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ [flag]: true })
+    });
+    const j = await r.json();
+    if(j.ok){ applySettingsUI(j.settings); showSetMsg("✅ تغییرات اعمال شد.", ""); }
+  }catch(ex){ showSetMsg("", "خطا در ارتباط با سرور."); }
+}
+
+async function uploadBlob(type, blob, ext){
+  showSetMsg("⏳ در حال آپلود فایل... لطفاً صبر کنید.", "");
+  try{
+    const r = await api(`/api/admin/upload?type=${encodeURIComponent(type)}&ext=${encodeURIComponent(ext)}`, {
+      method:"POST",
+      headers:{"Content-Type":"application/octet-stream"},
+      body: blob
+    });
+    const j = await r.json();
+    if(j.ok){ applySettingsUI(j.settings); showSetMsg("✅ فایل با موفقیت آپلود و ذخیره شد.", ""); }
+    else showSetMsg("", j.error || "خطا در آپلود فایل.");
+  }catch(ex){ showSetMsg("", "خطا در آپلود فایل."); }
+}
+
+function uploadMedia(type, input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  uploadBlob(type, file, ext);
+  input.value = "";
+}
+
+/* ================= ضبط ویس مستقیم در مرورگر ================= */
+let mediaRecorder = null, recChunks = [], recInterval = null, recSec = 0;
+
+async function toggleRecord(){
+  const btn = $("recBtn"), timer = $("recTimer");
+  if(mediaRecorder && mediaRecorder.state === "recording"){
+    mediaRecorder.stop();
+    btn.classList.remove("recording");
+    btn.textContent = "🔴 ضبط ویس مستقیم";
+    timer.classList.add("hidden");
+    clearInterval(recInterval);
+    return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg';
+    mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+    mediaRecorder.ondataavailable = e => { if(e.data.size > 0) recChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const ext = mime.includes('webm') ? 'webm' : 'ogg';
+      const blob = new Blob(recChunks, { type: mime });
+      uploadBlob('voice', blob, ext);
+    };
+    mediaRecorder.start();
+    recSec = 0;
+    timer.textContent = "00:00";
+    timer.classList.remove("hidden");
+    btn.classList.add("recording");
+    btn.textContent = "⏹️ توقف و ذخیره ویس";
+    recInterval = setInterval(()=>{
+      recSec++;
+      const m = String(Math.floor(recSec/60)).padStart(2,'0');
+      const s = String(recSec%60).padStart(2,'0');
+      timer.textContent = `${m}:${s}`;
+    }, 1000);
+  }catch(ex){
+    showSetMsg("", "دسترسی به میکروفون امکان‌پذیر نیست. می‌توانید فایل ویس را آپلود کنید.");
+  }
+}
+
+loadSettings();
+(async ()=>{
+  const r = await api("/api/admin/list");
+  if(r.status === 200) showDash();
+})();
+</script>
+</body>
+</html>
