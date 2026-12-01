@@ -468,9 +468,11 @@ const server = http.createServer((req, res) => {
       if (String(body.password || '') === getAdminPassword()) {
         const token = crypto.randomBytes(24).toString('hex');
         sessions.add(token);
+        const isHttps = req.headers['x-forwarded-proto'] === 'https';
+        const cookieFlags = isHttps ? 'SameSite=None; Secure' : 'SameSite=Lax';
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
-          'Set-Cookie': `admin_token=${token}; HttpOnly; Path=/; Max-Age=43200; SameSite=None; Secure`
+          'Set-Cookie': `admin_token=${token}; HttpOnly; Path=/; Max-Age=43200; ${cookieFlags}`
         });
         return res.end(JSON.stringify({ ok: true, token }));
       }
