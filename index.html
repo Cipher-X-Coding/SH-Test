@@ -462,9 +462,22 @@
     margin-top:22px; background:#09090b; border:1.5px solid rgba(212,175,55,.4);
     border-radius:18px; overflow:hidden; box-shadow:0 16px 38px rgba(0,0,0,.6);
   }
-  .video-stage{position:relative; width:100%; background:#000}
+  .video-stage{position:relative; width:100%; background:#000; cursor:pointer}
   .video-wrap video{width:100%; max-height:480px; display:block; background:#000}
   .video-cover{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:2; transition:opacity .25s ease}
+  .video-play-overlay{
+    position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.28); cursor:pointer; transition:opacity .25s ease;
+  }
+  .video-play-btn{
+    width:68px; height:68px; border-radius:50%;
+    background:linear-gradient(135deg,var(--gold2),var(--gold));
+    color:#141004; display:flex; align-items:center; justify-content:center;
+    font-size:28px; padding-right:4px;
+    box-shadow:0 10px 30px rgba(0,0,0,.6), 0 0 0 6px rgba(212,175,55,.25);
+    transition:transform .2s ease;
+  }
+  .video-play-overlay:hover .video-play-btn{transform:scale(1.08)}
   .video-cap{padding:14px 18px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
   .video-cap b{color:var(--gold2); font-size:15px}
 
@@ -737,6 +750,9 @@
         <div class="video-stage">
           <video id="courseVideo" playsinline webkit-playsinline preload="auto" style="cursor:pointer"></video>
           <img id="courseVideoCover" class="video-cover hidden" alt="کاور ویدیو">
+          <div id="courseVideoPlayOverlay" class="video-play-overlay hidden" onclick="playCourseVideoFromOverlay()">
+            <div class="video-play-btn" aria-label="پخش ویدیو">▶</div>
+          </div>
         </div>
         <div class="video-cap">
           <b id="courseVideoTitle">همایش تفکر در حرکت</b>
@@ -1375,6 +1391,20 @@ function prevStage(){
   }
 }
 function runAnalyzingScreen(onDone){
+  // آزادسازی قفل صدای ویدیو داخل کلیک کاربر تا هنگام اسکرول با صدای کامل پخش شود
+  const vid = $("courseVideo");
+  if(vid && vid.src){
+    vid.muted = false;
+    vid.volume = 1;
+    const p = vid.play();
+    if(p && typeof p.then === "function"){
+      p.then(() => {
+        programmaticPause = true;
+        vid.pause();
+        vid.currentTime = 0;
+      }).catch(() => {});
+    }
+  }
   const ov = $("analyzeOverlay");
   const firstName = userName ? userName.split(' ')[0] : '';
   $("anTitle").textContent = firstName ? `${firstName} عزیز، در حال تحلیل قیف فروش شما...` : "در حال تحلیل هوشمند قیف فروش...";
@@ -1795,9 +1825,21 @@ let videoObserver = null;
 let videoClickBound = false;
 let userPausedVideo = false;
 let programmaticPause = false;
+function playCourseVideoFromOverlay(){
+  const vid = $("courseVideo");
+  if(!vid) return;
+  const va = $("voiceAudio");
+  if(va && !va.paused) va.pause();
+  userPausedVideo = false;
+  vid.muted = false;
+  vid.volume = 1;
+  vid.controls = true;
+  vid.play().catch(()=>{});
+}
 function initVideoAutoPlay(){
   const vid = $("courseVideo");
   const cov = $("courseVideoCover");
+  const playOv = $("courseVideoPlayOverlay");
   if(!vid || !vid.src) return;
   if(!videoClickBound){
     videoClickBound = true;
@@ -1809,15 +1851,18 @@ function initVideoAutoPlay(){
     vid.addEventListener("play", () => {
       userPausedVideo = false;
       if(cov) cov.classList.add("hidden");
+      if(playOv) playOv.classList.add("hidden");
     });
     vid.addEventListener("pause", () => {
       if(!programmaticPause) userPausedVideo = true;
       programmaticPause = false;
       if(cov && appSettings.videoPosterUrl) cov.classList.remove("hidden");
+      if(playOv && userPausedVideo) playOv.classList.remove("hidden");
     });
     vid.addEventListener("ended", () => {
       userPausedVideo = true;
       if(cov && appSettings.videoPosterUrl) cov.classList.remove("hidden");
+      if(playOv) playOv.classList.remove("hidden");
     });
   }
   if(videoObserver) { try{ videoObserver.disconnect(); }catch(e){} videoObserver = null; }
@@ -1833,8 +1878,8 @@ function initVideoAutoPlay(){
           const p = vid.play();
           if(p && typeof p.catch === "function"){
             p.catch(() => {
-              vid.muted = true;
-              vid.play().catch(() => {});
+              // اگر مرورگر اجازه پخش با صدا نداد، دکمه پلی را نشان بده
+              if(playOv) playOv.classList.remove("hidden");
             });
           }
         }
