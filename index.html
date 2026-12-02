@@ -227,29 +227,23 @@
   .step b{display:block; margin-bottom:4px; font-size:14px}
   .step p{font-size:12.5px; color:var(--muted)}
 
-  /* بنر حلقه‌ای متحرک ۸ مرحله در صفحه اول */
-  @keyframes marqueeLoop{
-    0%{transform:translateX(0)}
-    100%{transform:translateX(50%)}
+  /* باکس ثابت ۸ مرحله (۴ تا راست، ۴ تا چپ — بدون حرکت و بدون حالت دکمه) */
+  .funnel-box{
+    margin-top:14px; padding:14px 18px;
+    background:rgba(255,255,255,.02); border:1px solid var(--line); border-radius:14px;
+    display:grid; grid-template-columns:1fr 1fr; gap:10px 24px;
   }
-  .funnel-marquee{
-    position:relative; overflow:hidden; margin-top:14px; padding:6px 0;
-    mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  .fb-col{display:flex; flex-direction:column; gap:8px}
+  .fb-item{
+    display:flex; align-items:center; gap:8px;
+    font-size:14px; color:var(--ink); padding:4px 0;
+    cursor:default; user-select:none;
   }
-  .fm-track{
-    display:flex; align-items:center; gap:10px; width:max-content;
-    animation:marqueeLoop 24s linear infinite;
+  .fb-item .f-num{color:var(--gold); font-weight:800; font-size:13px; min-width:18px}
+  @media(max-width:520px){
+    .funnel-box{padding:12px 14px; gap:8px 14px}
+    .fb-item{font-size:13.5px}
   }
-  .funnel-marquee:hover .fm-track{animation-play-state:paused}
-  .fm-item{
-    display:inline-flex; align-items:center; gap:8px; flex-shrink:0;
-    background:linear-gradient(135deg, rgba(212,175,55,.11), rgba(26,26,30,.92));
-    border:1px solid rgba(212,175,55,.32); border-radius:999px;
-    padding:8px 16px; font-size:13.5px; font-weight:700; color:var(--ink);
-    white-space:nowrap; cursor:default; user-select:none;
-  }
-  .fm-item .f-num{color:var(--gold2); font-weight:900; font-size:12.5px}
 
   .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px}
   .field{margin-top:14px}
@@ -604,24 +598,18 @@
   <section id="introScreen" class="fade">
     <div class="card">
       <h2 style="margin-top:0">🛤️ آنالیز ۸ مرحله فروش در سازمان شما که باهم بررسی می‌کنیم:</h2>
-      <div class="funnel-marquee" aria-label="۸ مرحله قیف فروش">
-        <div class="fm-track">
-          <div class="fm-item"><span class="f-num">۱.</span>🎯 جذب مشتری</div>
-          <div class="fm-item"><span class="f-num">۲.</span>🧲 تولید سرنخ</div>
-          <div class="fm-item"><span class="f-num">۳.</span>🌱 پرورش سرنخ</div>
-          <div class="fm-item"><span class="f-num">۴.</span>📄 ارائه پیشنهاد</div>
-          <div class="fm-item"><span class="f-num">۵.</span>🤝 مذاکره و بستن</div>
-          <div class="fm-item"><span class="f-num">۶.</span>🚚 تحویل و رضایت</div>
-          <div class="fm-item"><span class="f-num">۷.</span>🔁 فروش مجدد</div>
-          <div class="fm-item"><span class="f-num">۸.</span>💰 سودآوری</div>
-          <div class="fm-item"><span class="f-num">۱.</span>🎯 جذب مشتری</div>
-          <div class="fm-item"><span class="f-num">۲.</span>🧲 تولید سرنخ</div>
-          <div class="fm-item"><span class="f-num">۳.</span>🌱 پرورش سرنخ</div>
-          <div class="fm-item"><span class="f-num">۴.</span>📄 ارائه پیشنهاد</div>
-          <div class="fm-item"><span class="f-num">۵.</span>🤝 مذاکره و بستن</div>
-          <div class="fm-item"><span class="f-num">۶.</span>🚚 تحویل و رضایت</div>
-          <div class="fm-item"><span class="f-num">۷.</span>🔁 فروش مجدد</div>
-          <div class="fm-item"><span class="f-num">۸.</span>💰 سودآوری</div>
+      <div class="funnel-box" aria-label="۸ مرحله قیف فروش">
+        <div class="fb-col">
+          <div class="fb-item"><span class="f-num">۱.</span><span>🎯 جذب مشتری</span></div>
+          <div class="fb-item"><span class="f-num">۲.</span><span>🧲 تولید سرنخ</span></div>
+          <div class="fb-item"><span class="f-num">۳.</span><span>🌱 پرورش سرنخ</span></div>
+          <div class="fb-item"><span class="f-num">۴.</span><span>📄 ارائه پیشنهاد</span></div>
+        </div>
+        <div class="fb-col">
+          <div class="fb-item"><span class="f-num">۵.</span><span>🤝 مذاکره و بستن</span></div>
+          <div class="fb-item"><span class="f-num">۶.</span><span>🚚 تحویل و رضایت</span></div>
+          <div class="fb-item"><span class="f-num">۷.</span><span>🔁 فروش مجدد</span></div>
+          <div class="fb-item"><span class="f-num">۸.</span><span>💰 سودآوری</span></div>
         </div>
       </div>
 
@@ -638,8 +626,8 @@
 
       <div class="form-grid">
         <div class="field">
-          <label for="bizName">🏢 نام کسب‌وکار شما <span class="req">*</span></label>
-          <input type="text" id="bizName" placeholder="مثلاً: فروشگاه اینترنتی آوا" required>
+          <label for="bizName">🏢 نام برند شما <span class="req">*</span></label>
+          <input type="text" id="bizName" placeholder="مثلاً: برند آوا" required>
         </div>
         <div class="field">
           <label for="bizType">🏷️ نوع / حوزه کسب‌وکار <span class="req">*</span></label>
@@ -1245,7 +1233,7 @@ function startQuiz(){
     err.classList.remove("hidden"); $("uPhone").focus(); return;
   }
   if(bName.length < 2){
-    err.textContent = "لطفاً نام کسب‌وکار خود را وارد کنید.";
+    err.textContent = "لطفاً نام برند خود را وارد کنید.";
     err.classList.remove("hidden"); $("bizName").focus(); return;
   }
   if(bType.length < 2){
