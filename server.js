@@ -34,9 +34,10 @@ const DEFAULT_SETTINGS = {
   voiceDesc: 'برای درک بهتر نتایج عارضه‌یابی و گام‌های بعدی، این پیام صوتی را گوش دهید.',
   instagramUrl: '',
   videoUrl: '',
-  videoTitle: 'معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی',
+  videoTitle: 'معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی',
+  seminarPhone: '',
   showUrgency: true,
-  urgencyText: 'ظرفیت مشاوره رایگان امروز محدود است — اولویت با درخواست‌های ثبت‌شده'
+  urgencyText: 'ظرفیت ثبت‌نام همایش تفکر در حرکت محدود است — اولویت با ثبت‌نام‌های زودتر'
 };
 
 const MIME = {
@@ -58,10 +59,28 @@ const MIME = {
   '.wav': 'audio/wav',
   '.ogg': 'audio/ogg',
   '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.flac': 'audio/flac',
+  '.opus': 'audio/opus',
   '.webm': 'audio/webm',
   '.mp4': 'video/mp4',
-  '.mov': 'video/quicktime'
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.mkv': 'video/x-matroska',
+  '.jfif': 'image/jpeg'
 };
+
+function normalizePhone(raw) {
+  let s = String(raw || '')
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[\s\-()]/g, '');
+  if (s.startsWith('+98')) s = '0' + s.slice(3);
+  else if (s.startsWith('0098')) s = '0' + s.slice(4);
+  else if (s.startsWith('98') && s.length === 12) s = '0' + s.slice(2);
+  else if (/^9\d{9}$/.test(s)) s = '0' + s;
+  return s.slice(0, 20);
+}
 
 function readData() {
   try { const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); return Array.isArray(d) ? d : []; }
@@ -79,8 +98,16 @@ function readSettings() {
 }
 function publicSettings() {
   const s = readSettings();
-  const { adminPassword, ...pub } = s;
+  const { adminPassword, apiKey, ...pub } = s;
   return pub;
+}
+function getApiKey() {
+  const s = readSettings();
+  if (!s.apiKey) {
+    s.apiKey = 'sh_' + crypto.randomBytes(20).toString('hex');
+    writeSettings(s);
+  }
+  return s.apiKey;
 }
 function getAdminPassword() {
   const s = readSettings();
@@ -285,6 +312,27 @@ function getAuthToken(req, url) {
 }
 function isAuthed(req, url) { const t = getAuthToken(req, url); return !!(t && sessions.has(t)); }
 
+function isApiKeyValid(req, url) {
+  const key = getApiKey();
+  const hKey = req.headers['x-api-key'];
+  const auth = req.headers.authorization || '';
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const qKey = url && url.searchParams ? url.searchParams.get('api_key') : '';
+  const provided = String(hKey || bearer || qKey || '').trim();
+  return !!(provided && provided === key);
+}
+
+function apiJson(res, code, obj) {
+  res.writeHead(code, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-API-Key, Authorization'
+  });
+  res.end(JSON.stringify(obj));
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
@@ -293,6 +341,110 @@ const server = http.createServer((req, res) => {
     const allowed = p === '/' || p === '/admin' || p.startsWith('/api/admin/') || p === '/api/settings' || p === '/logo.png' || p.startsWith('/fonts/') || p.startsWith('/uploads/');
     if (!allowed) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('یافت نشد'); }
     if (p === '/') return serveFile(req, res, path.join(ROOT, 'admin.html'));
+  }
+
+  // ---------- External API v1 (برای اتصال اپلیکیشن‌های دیگر با X-API-Key) ----------
+  if (p.startsWith('/api/v1/')) {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-API-Key, Authorization'
+      });
+      return res.end();
+    }
+    if (!isApiKeyValid(req, url)) {
+      return apiJson(res, 401, { ok: false, error: 'کلید API نامعتبر است. هدر X-API-Key را ارسال کنید.' });
+    }
+
+    if (p === '/api/v1/settings' && req.method === 'GET') {
+      return apiJson(res, 200, { ok: true, settings: publicSettings() });
+    }
+
+    if (p === '/api/v1/stats' && req.method === 'GET') {
+      const items = readData();
+      const total = items.length;
+      const registered = items.filter(x => x.consultRequested === true).length;
+      const completed = items.filter(x => x.completed !== false).length;
+      const avgScore = total ? Math.round(items.reduce((a, x) => a + (x.score || 0), 0) / total) : 0;
+      const bottlenecks = {};
+      items.forEach(x => { if (x.bottleneck) bottlenecks[x.bottleneck] = (bottlenecks[x.bottleneck] || 0) + 1; });
+      return apiJson(res, 200, { ok: true, stats: { total, registered, completed, avgScore, bottlenecks } });
+    }
+
+    if (p === '/api/v1/leads' && req.method === 'GET') {
+      let items = readData();
+      const status = url.searchParams.get('status');
+      const phone = url.searchParams.get('phone');
+      const limit = parseInt(url.searchParams.get('limit') || '0', 10);
+      if (status === 'consult' || status === 'registered') items = items.filter(x => x.consultRequested === true);
+      else if (status === 'completed') items = items.filter(x => x.completed !== false);
+      else if (status === 'partial') items = items.filter(x => x.completed === false);
+      if (phone) {
+        const np = normalizePhone(phone);
+        items = items.filter(x => x.phone === np);
+      }
+      if (limit > 0) items = items.slice(0, limit);
+      return apiJson(res, 200, { ok: true, count: items.length, items });
+    }
+
+    if (p === '/api/v1/leads' && req.method === 'POST') {
+      return parseBody(req, body => {
+        const name = String(body.name || '').trim().slice(0, 100);
+        const phone = normalizePhone(body.phone);
+        if (name.length < 2) return apiJson(res, 400, { ok: false, error: 'فیلد name الزامی است.' });
+        const data = readData();
+        const now = new Date().toISOString();
+        const rec = {
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+          name, phone,
+          bizName: String(body.bizName || '').trim().slice(0, 120),
+          bizType: String(body.bizType || '').slice(0, 50),
+          channels: Array.isArray(body.channels) ? body.channels.slice(0, 10) : [],
+          score: Number(body.score) || 0,
+          bottleneck: String(body.bottleneck || '').slice(0, 80),
+          stageScores: Array.isArray(body.stageScores) ? body.stageScores.slice(0, 12) : [],
+          progressPct: typeof body.progressPct === 'number' ? body.progressPct : 100,
+          stageTitle: String(body.stageTitle || 'ثبت از طریق API').slice(0, 80),
+          completed: body.completed !== false,
+          consultRequested: !!body.consultRequested,
+          note: String(body.note || '').slice(0, 500),
+          crmStatus: String(body.crmStatus || 'جدید').slice(0, 40),
+          adminNote: String(body.adminNote || '').slice(0, 1000),
+          read: false,
+          events: [{ text: 'ثبت از طریق API خارجی', time: now }],
+          date: now,
+          lastActive: now
+        };
+        data.unshift(rec);
+        writeData(data);
+        return apiJson(res, 201, { ok: true, id: rec.id, item: rec });
+      });
+    }
+
+    if (p.startsWith('/api/v1/leads/')) {
+      const id = decodeURIComponent(p.slice('/api/v1/leads/'.length));
+      if (req.method === 'GET') {
+        const item = readData().find(x => x.id === id);
+        if (!item) return apiJson(res, 404, { ok: false, error: 'یافت نشد.' });
+        return apiJson(res, 200, { ok: true, item });
+      }
+      if (req.method === 'PATCH') {
+        return parseBody(req, body => {
+          const data = readData();
+          const item = data.find(x => x.id === id);
+          if (!item) return apiJson(res, 404, { ok: false, error: 'یافت نشد.' });
+          if (typeof body.crmStatus === 'string') item.crmStatus = body.crmStatus.trim().slice(0, 40);
+          if (typeof body.adminNote === 'string') item.adminNote = body.adminNote.trim().slice(0, 1000);
+          if (typeof body.read === 'boolean') item.read = body.read;
+          if (typeof body.consultRequested === 'boolean') item.consultRequested = body.consultRequested;
+          writeData(data);
+          return apiJson(res, 200, { ok: true, item });
+        });
+      }
+    }
+
+    return apiJson(res, 404, { ok: false, error: 'مسیر API یافت نشد.' });
   }
 
   // ---------- تنظیمات عمومی (لوگو، موزیک، ویس، اینستاگرام، ویدیو) ----------
@@ -309,7 +461,7 @@ const server = http.createServer((req, res) => {
 
       if (!rec) {
         const name = String(body.name || '').trim().slice(0, 100);
-        const phone = String(body.phone || '').replace(/[\s\-()]/g, '').slice(0, 20);
+        const phone = normalizePhone(body.phone);
         const bizName = String(body.bizName || '').trim().slice(0, 120);
         if (name.length < 2) return json(res, 400, { ok: false, error: 'نام نامعتبر است.' });
         rec = {
@@ -402,11 +554,11 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  // ---------- ثبت درخواست مشاوره (عمومی) ----------
+  // ---------- ثبت نام در همایش تفکر در حرکت (عمومی) ----------
   if (p === '/api/consultation' && req.method === 'POST') {
     return parseBody(req, body => {
       const name = String(body.name || '').trim().slice(0, 100);
-      const phone = String(body.phone || '').replace(/[\s\-()]/g, '').slice(0, 20);
+      const phone = normalizePhone(body.phone);
       const bizName = String(body.bizName || '').trim().slice(0, 120);
       const note = String(body.note || '').trim().slice(0, 500);
       const callTime = String(body.callTime || '').trim().slice(0, 60);
@@ -425,7 +577,7 @@ const server = http.createServer((req, res) => {
         existing.read = false;
         existing.lastActive = now;
         if (!Array.isArray(existing.events)) existing.events = [];
-        existing.events.push({ text: 'ثبت درخواست مشاوره تخصصی' + (callTime ? ` (${callTime})` : ''), time: now });
+        existing.events.push({ text: 'ثبت‌نام در همایش تفکر در حرکت', time: now });
       } else {
         data.unshift({
           id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
@@ -434,11 +586,11 @@ const server = http.createServer((req, res) => {
           score: Number(body.score) || 0,
           bottleneck: String(body.bottleneck || '').slice(0, 80),
           progressPct: 100,
-          stageTitle: 'ثبت درخواست مشاوره',
+          stageTitle: 'ثبت‌نام در همایش تفکر در حرکت',
           completed: true,
           consultRequested: true,
           read: false,
-          events: [{ text: 'ثبت درخواست مشاوره تخصصی' + (callTime ? ` (${callTime})` : ''), time: now }],
+          events: [{ text: 'ثبت‌نام در همایش تفکر در حرکت', time: now }],
           date: now,
           lastActive: now
         });
@@ -468,9 +620,11 @@ const server = http.createServer((req, res) => {
       if (String(body.password || '') === getAdminPassword()) {
         const token = crypto.randomBytes(24).toString('hex');
         sessions.add(token);
+        const isHttps = req.headers['x-forwarded-proto'] === 'https';
+        const cookieFlags = isHttps ? 'SameSite=None; Secure' : 'SameSite=Lax';
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
-          'Set-Cookie': `admin_token=${token}; HttpOnly; Path=/; Max-Age=43200; SameSite=None; Secure`
+          'Set-Cookie': `admin_token=${token}; HttpOnly; Path=/; Max-Age=43200; ${cookieFlags}`
         });
         return res.end(JSON.stringify({ ok: true, token }));
       }
@@ -504,6 +658,16 @@ const server = http.createServer((req, res) => {
       json(res, 200, { ok: true });
     });
 
+    if (p === '/api/admin/apikey' && req.method === 'GET') {
+      return json(res, 200, { ok: true, apiKey: getApiKey() });
+    }
+    if (p === '/api/admin/apikey/regenerate' && req.method === 'POST') {
+      const s = readSettings();
+      s.apiKey = 'sh_' + crypto.randomBytes(20).toString('hex');
+      writeSettings(s);
+      return json(res, 200, { ok: true, apiKey: s.apiKey });
+    }
+
     if (p === '/api/admin/password' && req.method === 'POST') return parseBody(req, body => {
       const curPwd = String(body.currentPassword || '');
       const newPwd = String(body.newPassword || '').trim();
@@ -529,6 +693,7 @@ const server = http.createServer((req, res) => {
         if (typeof body.voiceDesc === 'string') next.voiceDesc = body.voiceDesc.trim().slice(0, 500);
         if (typeof body.instagramUrl === 'string') next.instagramUrl = body.instagramUrl.trim().slice(0, 300);
         if (typeof body.videoTitle === 'string') next.videoTitle = body.videoTitle.trim().slice(0, 150);
+        if (typeof body.seminarPhone === 'string') next.seminarPhone = body.seminarPhone.trim().slice(0, 40);
         if (typeof body.showUrgency === 'boolean') next.showUrgency = body.showUrgency;
         if (typeof body.urgencyText === 'string') next.urgencyText = body.urgencyText.trim().slice(0, 220);
         if (body.clearMusic) next.musicUrl = '';
@@ -543,20 +708,22 @@ const server = http.createServer((req, res) => {
 
     // آپلود فایل‌های رسانه‌ای (لوگو، موزیک، ویس، ویدیو) به صورت استریم
     if (p === '/api/admin/upload' && req.method === 'POST') {
+      req.setTimeout(0);
+      res.setTimeout(0);
       const type = url.searchParams.get('type');
       const rawExt = (url.searchParams.get('ext') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const allowedTypes = {
-        logo: ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'],
-        music: ['mp3', 'wav', 'ogg', 'm4a', 'webm'],
-        voice: ['mp3', 'wav', 'ogg', 'm4a', 'webm'],
-        video: ['mp4', 'webm', 'mov']
+        logo: ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'jfif'],
+        music: ['mp3', 'wav', 'ogg', 'm4a', 'webm', 'aac', 'flac', 'opus'],
+        voice: ['mp3', 'wav', 'ogg', 'm4a', 'webm', 'aac', 'flac', 'opus'],
+        video: ['mp4', 'webm', 'mov', 'm4v', 'mkv']
       };
       if (!allowedTypes[type] || !allowedTypes[type].includes(rawExt)) {
-        return json(res, 400, { ok: false, error: 'فرمت فایل مجاز نیست.' });
+        return json(res, 400, { ok: false, error: `فرمت فایل (.${rawExt || 'نامشخص'}) مجاز نیست.` });
       }
       const filename = `${type}-${Date.now()}.${rawExt}`;
       const dest = path.join(UPLOADS_DIR, filename);
-      const maxBytes = type === 'video' ? 250 * 1024 * 1024 : 30 * 1024 * 1024;
+      const maxBytes = type === 'video' ? 500 * 1024 * 1024 : 60 * 1024 * 1024;
       let received = 0;
       let aborted = false;
       const ws = fs.createWriteStream(dest);
@@ -569,6 +736,13 @@ const server = http.createServer((req, res) => {
           fs.unlink(dest, () => {});
           json(res, 413, { ok: false, error: 'حجم فایل بیش از حد مجاز است.' });
           req.destroy();
+        }
+      });
+      req.on('error', () => {
+        if (!aborted) {
+          aborted = true;
+          ws.destroy();
+          fs.unlink(dest, () => {});
         }
       });
       req.pipe(ws);
@@ -589,7 +763,7 @@ const server = http.createServer((req, res) => {
         json(res, 200, { ok: true, url: cur[keyMap[type]], settings: pub });
       });
       ws.on('error', () => {
-        if (!aborted) json(res, 500, { ok: false, error: 'خطا در ذخیره فایل.' });
+        if (!aborted) json(res, 500, { ok: false, error: 'خطا در ذخیره فایل روی سرور.' });
       });
       return;
     }
@@ -642,6 +816,7 @@ const server = http.createServer((req, res) => {
   res.end('صفحه یافت نشد');
 });
 
+server.requestTimeout = 0;
 server.listen(PORT, '0.0.0.0', () => console.log(ADMIN_ONLY
   ? `✅ سرور پنل مدیریت فعال است — http://localhost:${PORT}/admin`
   : `✅ سرور آکادمی کسب و کار شهمیر حبیبی فعال است — http://localhost:${PORT}  |  پنل مدیریت: http://localhost:${PORT}/admin`));
