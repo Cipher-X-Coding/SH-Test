@@ -731,6 +731,7 @@ const server = http.createServer((req, res) => {
         if (body.clearMusic) next.musicUrl = '';
         if (body.clearVoice) next.voiceUrl = '';
         if (body.clearVideo) next.videoUrl = '';
+        if (body.clearPoster) next.videoPosterUrl = '';
         if (body.resetLogo) next.logoUrl = '/logo.png';
         const saved = writeSettings(next);
         const { adminPassword, ...pub } = saved;
@@ -746,6 +747,7 @@ const server = http.createServer((req, res) => {
       const rawExt = (url.searchParams.get('ext') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const allowedTypes = {
         logo: ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'jfif'],
+        poster: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'jfif'],
         music: ['mp3', 'wav', 'ogg', 'm4a', 'webm', 'aac', 'flac', 'opus'],
         voice: ['mp3', 'wav', 'ogg', 'm4a', 'webm', 'aac', 'flac', 'opus'],
         video: ['mp4', 'webm', 'mov', 'm4v', 'mkv']
@@ -781,7 +783,7 @@ const server = http.createServer((req, res) => {
       ws.on('finish', () => {
         if (aborted) return;
         const cur = readSettings();
-        const keyMap = { logo: 'logoUrl', music: 'musicUrl', voice: 'voiceUrl', video: 'videoUrl' };
+        const keyMap = { logo: 'logoUrl', poster: 'videoPosterUrl', music: 'musicUrl', voice: 'voiceUrl', video: 'videoUrl' };
         const oldUrl = cur[keyMap[type]];
         if (oldUrl && oldUrl.startsWith('/uploads/')) {
           const oldPath = path.join(ROOT, oldUrl);
