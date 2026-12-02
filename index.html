@@ -734,7 +734,7 @@
       <div class="video-wrap hidden" id="courseVideoWrap">
         <video id="courseVideo" controls playsinline preload="metadata"></video>
         <div class="video-cap">
-          <b id="courseVideoTitle">معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی</b>
+          <b id="courseVideoTitle">همایش تفکر در حرکت</b>
           <span class="muted" style="font-size:12.5px">آکادمی کسب و کار شهمیر حبیبی</span>
         </div>
       </div>
@@ -747,8 +747,8 @@
       </form>
 
       <div class="hidden" id="seminarPhoneBox" style="margin-top:16px; text-align:center; padding:12px; border-radius:12px; background:rgba(212,175,55,.07); border:1px solid rgba(212,175,55,.28)">
-        <span class="muted" style="font-size:13.5px; display:block; margin-bottom:4px">برای کسب اطلاعات بیشتر و هماهنگی تماس بگیرید:</span>
-        <a id="seminarPhoneLink" href="tel:" dir="ltr" style="color:var(--gold2); font-size:18px; font-weight:900; text-decoration:none; letter-spacing:1px"></a>
+        <a id="seminarPhoneLink" href="tel:" dir="ltr" style="color:var(--gold2); font-size:19px; font-weight:900; text-decoration:none; letter-spacing:1px; display:inline-block"></a>
+        <span class="muted" style="font-size:13.5px; display:block; margin-top:4px">پشتیبان آکادمی شهمیر حبیبی</span>
       </div>
     </div>
 
@@ -1079,9 +1079,12 @@ async function loadSettings(){
         initVoiceWave();
       }
       if(appSettings.videoUrl){
-        $("courseVideo").src = appSettings.videoUrl;
-        $("courseVideoTitle").textContent = appSettings.videoTitle || "معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی";
+        const vid = $("courseVideo");
+        vid.src = appSettings.videoUrl;
+        if(appSettings.videoPosterUrl) vid.poster = appSettings.videoPosterUrl;
+        $("courseVideoTitle").textContent = appSettings.videoTitle || "همایش تفکر در حرکت";
         $("courseVideoWrap").classList.remove("hidden");
+        initVideoAutoPlay();
       }
       if(appSettings.seminarPhone){
         const ph = appSettings.seminarPhone.trim();
@@ -1423,6 +1426,12 @@ function severity(pct){
 }
 
 function showResults(){
+  // قطع خودکار موزیک پس‌زمینه در صفحه گزارش
+  const bg = $("bgMusic");
+  if(bg && !bg.paused) bg.pause();
+  $("musicFab").classList.add("hidden");
+  $("musicFab").classList.remove("playing");
+
   $("quizScreen").classList.add("hidden");
   $("successScreen").classList.add("hidden");
   $("resultScreen").classList.remove("hidden");
@@ -1769,6 +1778,32 @@ function restart(){
   $("successScreen").classList.add("hidden");
   $("introScreen").classList.remove("hidden");
   window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= پخش خودکار ویدیو هنگام رسیدن اسکرول ================= */
+let videoObserver = null;
+function initVideoAutoPlay(){
+  const vid = $("courseVideo");
+  if(!vid || videoObserver || typeof IntersectionObserver === "undefined") return;
+  let autoPlayedOnce = false;
+  videoObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        if(!autoPlayedOnce && vid.paused){
+          autoPlayedOnce = true;
+          const va = $("voiceAudio");
+          if(va && !va.paused) va.pause();
+          vid.play().catch(() => {
+            vid.muted = true;
+            vid.play().catch(() => {});
+          });
+        }
+      } else {
+        if(!vid.paused) vid.pause();
+      }
+    });
+  }, { threshold: 0.5 });
+  videoObserver.observe(vid);
 }
 
 /* ================= بارگذاری اولیه ================= */

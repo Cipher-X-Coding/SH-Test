@@ -452,9 +452,18 @@
               <video id="videoPreview" class="preview-video hidden" controls></video>
               <p class="muted" id="videoStatus" style="font-size:12px; margin-top:6px">ویدیویی آپلود نشده است.</p>
             </div>
+            <div class="media-box">
+              <input type="file" id="posterFile" accept="image/*" style="display:none" onchange="uploadMedia('poster', this)">
+              <div class="media-row">
+                <button class="btn btn-gold btn-sm" onclick="$('posterFile').click()">🖼️ آپلود کاور (پوستر) ویدیو</button>
+                <button class="btn btn-danger btn-sm hidden" id="clearPosterBtn" onclick="resetMedia('clearPoster')">🗑️ حذف کاور</button>
+              </div>
+              <img id="posterPreview" class="hidden" style="width:100%; max-height:180px; object-fit:cover; border-radius:10px; margin-top:10px; border:1px solid var(--line)" alt="کاور ویدیو">
+              <p class="muted" id="posterStatus" style="font-size:12px; margin-top:6px">کاوری برای ویدیو انتخاب نشده است.</p>
+            </div>
             <div class="field">
               <label for="setVideoTitle">عنوان ویدیو</label>
-              <input type="text" id="setVideoTitle" placeholder="معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی">
+              <input type="text" id="setVideoTitle" placeholder="همایش تفکر در حرکت">
             </div>
             <div class="field">
               <label for="setSeminarPhone">شماره تماس زیر دکمه ثبت‌نام همایش</label>
@@ -943,11 +952,22 @@ function applySettingsUI(s){
     $("videoPreview").src = s.videoUrl;
     $("videoPreview").classList.remove("hidden");
     $("clearVideoBtn").classList.remove("hidden");
-    $("videoStatus").textContent = "ویدیوی دوره فعال است.";
+    $("videoStatus").textContent = "ویدیوی همایش فعال است.";
   } else {
     $("videoPreview").classList.add("hidden");
     $("clearVideoBtn").classList.add("hidden");
     $("videoStatus").textContent = "ویدیویی آپلود نشده است.";
+  }
+
+  if(s.videoPosterUrl){
+    $("posterPreview").src = s.videoPosterUrl;
+    $("posterPreview").classList.remove("hidden");
+    $("clearPosterBtn").classList.remove("hidden");
+    $("posterStatus").textContent = "کاور ویدیو فعال است.";
+  } else {
+    $("posterPreview").classList.add("hidden");
+    $("clearPosterBtn").classList.add("hidden");
+    $("posterStatus").textContent = "کاوری برای ویدیو انتخاب نشده است.";
   }
 }
 
