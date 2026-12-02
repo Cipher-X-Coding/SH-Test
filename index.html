@@ -462,7 +462,9 @@
     margin-top:22px; background:#09090b; border:1.5px solid rgba(212,175,55,.4);
     border-radius:18px; overflow:hidden; box-shadow:0 16px 38px rgba(0,0,0,.6);
   }
+  .video-stage{position:relative; width:100%; background:#000}
   .video-wrap video{width:100%; max-height:480px; display:block; background:#000}
+  .video-cover{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:2; transition:opacity .25s ease}
   .video-cap{padding:14px 18px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
   .video-cap b{color:var(--gold2); font-size:15px}
 
@@ -732,7 +734,10 @@
       <p class="muted">نتیجه‌ی عارضه‌یابی شما آماده است. برای رفع ریشه‌ای گلوگاه‌های فروش کسب‌وکارتان، در <b style="color:var(--gold2)">همایش تفکر در حرکت</b> آکادمی کسب و کار شهمیر حبیبی شرکت کنید.</p>
 
       <div class="video-wrap hidden" id="courseVideoWrap">
-        <video id="courseVideo" playsinline preload="metadata" style="cursor:pointer"></video>
+        <div class="video-stage">
+          <video id="courseVideo" playsinline webkit-playsinline preload="auto" style="cursor:pointer"></video>
+          <img id="courseVideoCover" class="video-cover hidden" alt="کاور ویدیو">
+        </div>
         <div class="video-cap">
           <b id="courseVideoTitle">همایش تفکر در حرکت</b>
           <span class="muted" style="font-size:12.5px">آکادمی کسب و کار شهمیر حبیبی</span>
@@ -1081,7 +1086,11 @@ async function loadSettings(){
       if(appSettings.videoUrl){
         const vid = $("courseVideo");
         vid.src = appSettings.videoUrl;
-        if(appSettings.videoPosterUrl) vid.poster = appSettings.videoPosterUrl;
+        if(appSettings.videoPosterUrl){
+          vid.poster = appSettings.videoPosterUrl;
+          const cov = $("courseVideoCover");
+          if(cov){ cov.src = appSettings.videoPosterUrl; cov.classList.remove("hidden"); }
+        }
         $("courseVideoTitle").textContent = appSettings.videoTitle || "همایش تفکر در حرکت";
         $("courseVideoWrap").classList.remove("hidden");
         initVideoAutoPlay();
@@ -1784,8 +1793,11 @@ function restart(){
 /* ================= پخش خودکار ویدیو هنگام رسیدن اسکرول ================= */
 let videoObserver = null;
 let videoClickBound = false;
+let userPausedVideo = false;
+let programmaticPause = false;
 function initVideoAutoPlay(){
   const vid = $("courseVideo");
+  const cov = $("courseVideoCover");
   if(!vid || !vid.src) return;
   if(!videoClickBound){
     videoClickBound = true;
@@ -1793,7 +1805,19 @@ function initVideoAutoPlay(){
       vid.muted = false;
       vid.volume = 1;
       if(!vid.controls) vid.controls = true;
-      if(vid.paused) vid.play().catch(()=>{});
+    });
+    vid.addEventListener("play", () => {
+      userPausedVideo = false;
+      if(cov) cov.classList.add("hidden");
+    });
+    vid.addEventListener("pause", () => {
+      if(!programmaticPause) userPausedVideo = true;
+      programmaticPause = false;
+      if(cov && appSettings.videoPosterUrl) cov.classList.remove("hidden");
+    });
+    vid.addEventListener("ended", () => {
+      userPausedVideo = true;
+      if(cov && appSettings.videoPosterUrl) cov.classList.remove("hidden");
     });
   }
   if(videoObserver) { try{ videoObserver.disconnect(); }catch(e){} videoObserver = null; }
@@ -1801,7 +1825,7 @@ function initVideoAutoPlay(){
   videoObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if(entry.isIntersecting){
-        if(vid.paused){
+        if(vid.paused && !userPausedVideo){
           const va = $("voiceAudio");
           if(va && !va.paused) va.pause();
           vid.muted = false;
@@ -1809,14 +1833,16 @@ function initVideoAutoPlay(){
           const p = vid.play();
           if(p && typeof p.catch === "function"){
             p.catch(() => {
-              // اگر مرورگر موبایل پخش خودکار با صدا را بلاک کرد، بی‌صدا خودکار پخش شود تا متوقف نماند
               vid.muted = true;
               vid.play().catch(() => {});
             });
           }
         }
       } else {
-        if(!vid.paused) vid.pause();
+        if(!vid.paused){
+          programmaticPause = true;
+          vid.pause();
+        }
       }
     });
   }, { threshold: 0.25 });
