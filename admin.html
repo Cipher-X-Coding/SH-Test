@@ -506,7 +506,35 @@
           </div>
         </div>
 
-        <!-- ۷. تغییر رمز عبور پنل مدیریت -->
+        <!-- ۷. کلید API برای اتصال اپلیکیشن‌های دیگر -->
+        <div class="acc-item" id="acc-api">
+          <button type="button" class="acc-head" onclick="toggleAcc('acc-api')">
+            <span>🔑 کلید API (اتصال به اپلیکیشن‌های دیگر)</span>
+            <span class="acc-chev">▾</span>
+          </button>
+          <div class="acc-body">
+            <p class="muted" style="margin-top:10px">با این کلید می‌توانید از طریق اپلیکیشن موبایل، ربات تلگرام، CRM یا n8n به داده‌ها و آمارهای سیستم متصل شوید. کلید را در هدر <code dir="ltr">X-API-Key</code> ارسال کنید.</p>
+            <div class="field">
+              <label>کلید API اختصاصی شما</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <input type="text" id="apiKeyInput" readonly dir="ltr" style="flex:1; min-width:220px; text-align:left; font-family:monospace; color:var(--gold2)">
+                <button type="button" class="btn btn-gold btn-sm" onclick="copyApiKey()">📋 کپی کلید</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="regenApiKey()">🔄 ساخت کلید جدید</button>
+              </div>
+            </div>
+            <div class="media-box" style="margin-top:12px; font-size:12.5px; direction:ltr; text-align:left; font-family:monospace; color:var(--muted); line-height:1.9">
+              <b style="color:var(--gold2)">Endpoints (Header: X-API-Key):</b><br>
+              GET /api/v1/leads (?status=registered|completed|partial&amp;phone=...&amp;limit=50)<br>
+              GET /api/v1/leads/:id<br>
+              POST /api/v1/leads<br>
+              PATCH /api/v1/leads/:id<br>
+              GET /api/v1/stats<br>
+              GET /api/v1/settings
+            </div>
+          </div>
+        </div>
+
+        <!-- ۸. تغییر رمز عبور پنل مدیریت -->
         <div class="acc-item" id="acc-pwd">
           <button type="button" class="acc-head" onclick="toggleAcc('acc-pwd')">
             <span>🔐 تغییر رمز عبور پنل مدیریت</span>
@@ -928,7 +956,30 @@ async function loadSettings(){
     const r = await api("/api/settings");
     const j = await r.json();
     if(j.ok) applySettingsUI(j.settings);
+    const rk = await api("/api/admin/apikey");
+    if(rk.ok){
+      const jk = await rk.json();
+      if(jk.ok && $("apiKeyInput")) $("apiKeyInput").value = jk.apiKey || "";
+    }
   }catch(e){}
+}
+
+function copyApiKey(){
+  const val = $("apiKeyInput").value;
+  if(!val) return;
+  navigator.clipboard.writeText(val).then(()=> showSetMsg("✅ کلید API کپی شد.", "")).catch(()=>{
+    $("apiKeyInput").select(); document.execCommand("copy"); showSetMsg("✅ کلید API کپی شد.", "");
+  });
+}
+
+async function regenApiKey(){
+  if(!confirm("کلید جدید ساخته شود؟ کلید قبلی بلافاصله از کار می‌افتد.")) return;
+  const r = await api("/api/admin/apikey/regenerate", { method:"POST" });
+  const j = await r.json();
+  if(j.ok){
+    $("apiKeyInput").value = j.apiKey;
+    showSetMsg("✅ کلید API جدید ساخته شد.", "");
+  }
 }
 
 async function saveTextSettings(){
