@@ -489,11 +489,14 @@ const server = http.createServer((req, res) => {
     return parseBody(req, body => {
       const data = readData();
       const now = new Date().toISOString();
+      const phone = normalizePhone(body.phone);
       let rec = body.id ? data.find(x => x.id === body.id) : null;
+      if (!rec && phone) {
+        rec = data.find(x => x.phone && normalizePhone(x.phone) === phone);
+      }
 
       if (!rec) {
         const name = String(body.name || '').trim().slice(0, 100);
-        const phone = normalizePhone(body.phone);
         const bizName = String(body.bizName || '').trim().slice(0, 120);
         if (name.length < 2) return json(res, 400, { ok: false, error: 'نام نامعتبر است.' });
         rec = {
@@ -516,6 +519,9 @@ const server = http.createServer((req, res) => {
         };
         data.unshift(rec);
       } else {
+        if (body.name && String(body.name).trim().length >= 2) rec.name = String(body.name).trim().slice(0, 100);
+        if (body.bizName && String(body.bizName).trim().length >= 2) rec.bizName = String(body.bizName).trim().slice(0, 120);
+        if (body.bizType && String(body.bizType).trim()) rec.bizType = String(body.bizType).trim().slice(0, 50);
         if (Array.isArray(body.channels)) rec.channels = body.channels.map(c => String(c).slice(0, 40)).slice(0, 10);
         if (Array.isArray(body.stageScores) && body.stageScores.length) rec.stageScores = body.stageScores.slice(0, 12);
         if (typeof body.progressPct === 'number') rec.progressPct = Math.max(rec.progressPct || 0, body.progressPct);
@@ -545,13 +551,14 @@ const server = http.createServer((req, res) => {
   if (p === '/api/diagnosis' && req.method === 'POST') {
     return parseBody(req, body => {
       const name = String(body.name || '').trim().slice(0, 100);
-      const phone = String(body.phone || '').replace(/[\s\-()]/g, '').slice(0, 20);
+      const phone = normalizePhone(body.phone);
       const bizName = String(body.bizName || '').trim().slice(0, 120);
       const channels = Array.isArray(body.channels) ? body.channels.map(c => String(c).slice(0, 40)).slice(0, 10) : [];
       if (name.length < 2) return json(res, 400, { ok: false, error: 'نام نامعتبر است.' });
       const data = readData();
       const now = new Date().toISOString();
-      const existing = body.id ? data.find(x => x.id === body.id) : null;
+      let existing = body.id ? data.find(x => x.id === body.id) : null;
+      if (!existing && phone) existing = data.find(x => x.phone && normalizePhone(x.phone) === phone);
       if (existing) {
         existing.channels = channels;
         existing.score = Number(body.score) || 0;
@@ -599,7 +606,8 @@ const server = http.createServer((req, res) => {
       if (!/^09\d{9}$/.test(phone) && !/^0\d{9,10}$/.test(phone)) return json(res, 400, { ok: false, error: 'شماره تماس معتبر وارد کنید (مثلاً 09123456789).' });
       const data = readData();
       const now = new Date().toISOString();
-      const existing = body.id ? data.find(x => x.id === body.id) : null;
+      let existing = body.id ? data.find(x => x.id === body.id) : null;
+      if (!existing && phone) existing = data.find(x => x.phone && normalizePhone(x.phone) === phone);
       if (existing) {
         existing.consultRequested = true;
         existing.completed = true;
