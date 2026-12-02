@@ -1435,6 +1435,7 @@ function showResults(){
   $("quizScreen").classList.add("hidden");
   $("successScreen").classList.add("hidden");
   $("resultScreen").classList.remove("hidden");
+  initVideoAutoPlay();
   window.scrollTo({top:0,behavior:"smooth"});
 
   const scores = STAGES.map((s,i)=>({s, i, score:stageScore(i), max:stageMaxScore(i), pct:stagePct(i)}));
@@ -1782,32 +1783,43 @@ function restart(){
 
 /* ================= پخش خودکار ویدیو هنگام رسیدن اسکرول ================= */
 let videoObserver = null;
+let videoClickBound = false;
 function initVideoAutoPlay(){
   const vid = $("courseVideo");
-  if(!vid || videoObserver || typeof IntersectionObserver === "undefined") return;
-  vid.addEventListener("click", () => {
-    if(!vid.controls){
-      vid.controls = true;
+  if(!vid || !vid.src) return;
+  if(!videoClickBound){
+    videoClickBound = true;
+    vid.addEventListener("click", () => {
+      vid.muted = false;
+      vid.volume = 1;
+      if(!vid.controls) vid.controls = true;
       if(vid.paused) vid.play().catch(()=>{});
-    }
-  });
-  let autoPlayedOnce = false;
+    });
+  }
+  if(videoObserver) { try{ videoObserver.disconnect(); }catch(e){} videoObserver = null; }
+  if(typeof IntersectionObserver === "undefined") return;
   videoObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if(entry.isIntersecting){
-        if(!autoPlayedOnce && vid.paused){
-          autoPlayedOnce = true;
+        if(vid.paused){
           const va = $("voiceAudio");
           if(va && !va.paused) va.pause();
           vid.muted = false;
           vid.volume = 1;
-          vid.play().catch(() => {});
+          const p = vid.play();
+          if(p && typeof p.catch === "function"){
+            p.catch(() => {
+              // اگر مرورگر موبایل پخش خودکار با صدا را بلاک کرد، بی‌صدا خودکار پخش شود تا متوقف نماند
+              vid.muted = true;
+              vid.play().catch(() => {});
+            });
+          }
         }
       } else {
         if(!vid.paused) vid.pause();
       }
     });
-  }, { threshold: 0.5 });
+  }, { threshold: 0.25 });
   videoObserver.observe(vid);
 }
 
