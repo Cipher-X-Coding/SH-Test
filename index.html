@@ -732,7 +732,7 @@
       <p class="muted">نتیجه‌ی عارضه‌یابی شما آماده است. برای رفع ریشه‌ای گلوگاه‌های فروش کسب‌وکارتان، در <b style="color:var(--gold2)">همایش تفکر در حرکت</b> آکادمی کسب و کار شهمیر حبیبی شرکت کنید.</p>
 
       <div class="video-wrap hidden" id="courseVideoWrap">
-        <video id="courseVideo" controls playsinline preload="metadata"></video>
+        <video id="courseVideo" playsinline preload="metadata" style="cursor:pointer"></video>
         <div class="video-cap">
           <b id="courseVideoTitle">همایش تفکر در حرکت</b>
           <span class="muted" style="font-size:12.5px">آکادمی کسب و کار شهمیر حبیبی</span>
@@ -1785,6 +1785,12 @@ let videoObserver = null;
 function initVideoAutoPlay(){
   const vid = $("courseVideo");
   if(!vid || videoObserver || typeof IntersectionObserver === "undefined") return;
+  vid.addEventListener("click", () => {
+    if(!vid.controls){
+      vid.controls = true;
+      if(vid.paused) vid.play().catch(()=>{});
+    }
+  });
   let autoPlayedOnce = false;
   videoObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -1793,10 +1799,9 @@ function initVideoAutoPlay(){
           autoPlayedOnce = true;
           const va = $("voiceAudio");
           if(va && !va.paused) va.pause();
-          vid.play().catch(() => {
-            vid.muted = true;
-            vid.play().catch(() => {});
-          });
+          vid.muted = false;
+          vid.volume = 1;
+          vid.play().catch(() => {});
         }
       } else {
         if(!vid.paused) vid.pause();
