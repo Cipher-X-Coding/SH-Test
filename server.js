@@ -165,6 +165,37 @@ function parseBody(req, cb) {
   req.on('end', () => { try { cb(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { cb({}); } });
 }
 
+function getReportFontCss() {
+  const fontsDir = path.join(ROOT, 'fonts');
+  const specs = [
+    { weight: 400, names: ['Dana-Regular.woff2', 'Dana-Regular.woff', 'Dana-Regular.ttf', 'DanaVF.woff2', 'DanaVF.ttf'] },
+    { weight: 700, names: ['Dana-Bold.woff2', 'Dana-Bold.woff', 'Dana-Bold.ttf', 'DanaVF.woff2', 'DanaVF.ttf'] }
+  ];
+  const fmtMap = { '.woff2': ['font/woff2', 'woff2'], '.woff': ['font/woff', 'woff'], '.ttf': ['font/ttf', 'truetype'] };
+  let css = '';
+  for (const sp of specs) {
+    let embedded = false;
+    for (const name of sp.names) {
+      const fp = path.join(fontsDir, name);
+      if (fs.existsSync(fp)) {
+        try {
+          const ext = path.extname(name).toLowerCase();
+          const [mime, fmt] = fmtMap[ext] || ['font/ttf', 'truetype'];
+          const b64 = fs.readFileSync(fp).toString('base64');
+          css += `@font-face{font-family:'Dana';src:url('data:${mime};base64,${b64}') format('${fmt}');font-weight:${sp.weight};font-display:swap;}\n`;
+          embedded = true;
+          break;
+        } catch (e) {}
+      }
+    }
+    if (!embedded) {
+      const wName = sp.weight === 700 ? 'Dana-Bold' : 'Dana-Regular';
+      css += `@font-face{font-family:'Dana';src:url('/fonts/${wName}.woff2') format('woff2'),url('/fonts/${wName}.woff') format('woff'),url('/fonts/${wName}.ttf') format('truetype');font-weight:${sp.weight};font-display:swap;}\n`;
+    }
+  }
+  return css;
+}
+
 function buildReportHtml(rec, settings) {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const stages = Array.isArray(rec.stageScores) ? [...rec.stageScores].sort((a, b) => (a.pct || 0) - (b.pct || 0)) : [];
@@ -212,14 +243,15 @@ function buildReportHtml(rec, settings) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>گزارش عارضه‌یابی فروش — ${esc(rec.bizName || rec.name)}</title>
 <style>
+  ${getReportFontCss()}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Tahoma,Arial,sans-serif;background:#0a0a0c;color:#f5f1e3;line-height:1.9;padding:24px 16px 50px}
+  body{font-family:'Dana',Tahoma,Arial,sans-serif;background:#0a0a0c;color:#f5f1e3;line-height:1.9;padding:24px 16px 50px}
   .wrap{max-width:860px;margin:0 auto}
   .top-bar{display:flex;justify-content:flex-end;margin-bottom:14px}
   .print-btn{background:linear-gradient(135deg,#f0d98c,#d4af37,#a8842a);color:#1a1405;border:none;border-radius:10px;padding:10px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
   .hero{background:linear-gradient(160deg,#181510,#0c0c0f);border:1.5px solid rgba(212,175,55,.45);border-radius:20px;padding:28px 24px;text-align:center;position:relative;overflow:hidden}
   .hero::before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,transparent,#d4af37,transparent)}
-  .brand{color:#d4af37;font-size:13px;font-weight:700;letter-spacing:1px}
+  .brand{font-family:'Dana',Tahoma,Arial,sans-serif;color:#d4af37;font-size:14px;font-weight:700;letter-spacing:0}
   .hero h1{font-size:26px;margin:6px 0 8px;color:#f0d98c}
   .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:20px;text-align:right}
   .meta-item{background:rgba(255,255,255,.03);border:1px solid #2a2a30;border-radius:12px;padding:10px 14px}
