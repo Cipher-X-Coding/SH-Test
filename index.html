@@ -227,18 +227,29 @@
   .step b{display:block; margin-bottom:4px; font-size:14px}
   .step p{font-size:12.5px; color:var(--muted)}
 
-  /* لیست ۸ مرحله — حالت نمایشی/اطلاع‌رسانی (نه دکمه) */
-  .funnel-list{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:8px;
-    margin-top:12px; list-style:none;
+  /* بنر حلقه‌ای متحرک ۸ مرحله در صفحه اول */
+  @keyframes marqueeLoop{
+    0%{transform:translateX(0)}
+    100%{transform:translateX(50%)}
   }
-  .funnel-list li{
-    display:flex; align-items:center; gap:9px;
-    background:rgba(255,255,255,.02); border-right:3px solid rgba(212,175,55,.45);
-    border-radius:8px; padding:8px 12px; font-size:13px; color:var(--ink);
-    cursor:default; user-select:none;
+  .funnel-marquee{
+    position:relative; overflow:hidden; margin-top:14px; padding:6px 0;
+    mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
-  .funnel-list li .f-num{color:var(--gold); font-weight:800; font-size:12px; min-width:16px}
+  .fm-track{
+    display:flex; align-items:center; gap:10px; width:max-content;
+    animation:marqueeLoop 24s linear infinite;
+  }
+  .funnel-marquee:hover .fm-track{animation-play-state:paused}
+  .fm-item{
+    display:inline-flex; align-items:center; gap:8px; flex-shrink:0;
+    background:linear-gradient(135deg, rgba(212,175,55,.11), rgba(26,26,30,.92));
+    border:1px solid rgba(212,175,55,.32); border-radius:999px;
+    padding:8px 16px; font-size:13.5px; font-weight:700; color:var(--ink);
+    white-space:nowrap; cursor:default; user-select:none;
+  }
+  .fm-item .f-num{color:var(--gold2); font-weight:900; font-size:12.5px}
 
   .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px}
   .field{margin-top:14px}
@@ -593,16 +604,26 @@
   <section id="introScreen" class="fade">
     <div class="card">
       <h2 style="margin-top:0">🛤️ آنالیز ۸ مرحله فروش در سازمان شما که باهم بررسی می‌کنیم:</h2>
-      <ul class="funnel-list">
-        <li><span class="f-num">۱.</span><span>🎯 جذب مشتری</span></li>
-        <li><span class="f-num">۲.</span><span>🧲 تولید سرنخ</span></li>
-        <li><span class="f-num">۳.</span><span>🌱 پرورش سرنخ</span></li>
-        <li><span class="f-num">۴.</span><span>📄 ارائه پیشنهاد</span></li>
-        <li><span class="f-num">۵.</span><span>🤝 مذاکره و بستن</span></li>
-        <li><span class="f-num">۶.</span><span>🚚 تحویل و رضایت</span></li>
-        <li><span class="f-num">۷.</span><span>🔁 فروش مجدد</span></li>
-        <li><span class="f-num">۸.</span><span>💰 سودآوری</span></li>
-      </ul>
+      <div class="funnel-marquee" aria-label="۸ مرحله قیف فروش">
+        <div class="fm-track">
+          <div class="fm-item"><span class="f-num">۱.</span>🎯 جذب مشتری</div>
+          <div class="fm-item"><span class="f-num">۲.</span>🧲 تولید سرنخ</div>
+          <div class="fm-item"><span class="f-num">۳.</span>🌱 پرورش سرنخ</div>
+          <div class="fm-item"><span class="f-num">۴.</span>📄 ارائه پیشنهاد</div>
+          <div class="fm-item"><span class="f-num">۵.</span>🤝 مذاکره و بستن</div>
+          <div class="fm-item"><span class="f-num">۶.</span>🚚 تحویل و رضایت</div>
+          <div class="fm-item"><span class="f-num">۷.</span>🔁 فروش مجدد</div>
+          <div class="fm-item"><span class="f-num">۸.</span>💰 سودآوری</div>
+          <div class="fm-item"><span class="f-num">۱.</span>🎯 جذب مشتری</div>
+          <div class="fm-item"><span class="f-num">۲.</span>🧲 تولید سرنخ</div>
+          <div class="fm-item"><span class="f-num">۳.</span>🌱 پرورش سرنخ</div>
+          <div class="fm-item"><span class="f-num">۴.</span>📄 ارائه پیشنهاد</div>
+          <div class="fm-item"><span class="f-num">۵.</span>🤝 مذاکره و بستن</div>
+          <div class="fm-item"><span class="f-num">۶.</span>🚚 تحویل و رضایت</div>
+          <div class="fm-item"><span class="f-num">۷.</span>🔁 فروش مجدد</div>
+          <div class="fm-item"><span class="f-num">۸.</span>💰 سودآوری</div>
+        </div>
+      </div>
 
       <div class="form-grid">
         <div class="field">
@@ -621,19 +642,8 @@
           <input type="text" id="bizName" placeholder="مثلاً: فروشگاه اینترنتی آوا" required>
         </div>
         <div class="field">
-          <label>نوع کسب‌وکار</label>
-          <div class="custom-select" id="bizTypeSelect">
-            <button type="button" class="cs-btn" onclick="toggleSelect(event)">
-              <span id="bizTypeLabel">محصول فیزیکی</span>
-              <span class="cs-chevron">▾</span>
-            </button>
-            <div class="cs-menu">
-              <div class="cs-option sel" data-value="محصول فیزیکی" onclick="pickBizType(this)">محصول فیزیکی<span class="cs-check">✓</span></div>
-              <div class="cs-option" data-value="خدمات" onclick="pickBizType(this)">خدمات<span class="cs-check">✓</span></div>
-              <div class="cs-option" data-value="محصول دیجیتال / آنلاین" onclick="pickBizType(this)">محصول دیجیتال / آنلاین<span class="cs-check">✓</span></div>
-              <div class="cs-option" data-value="B2B (فروش سازمانی)" onclick="pickBizType(this)">B2B — فروش سازمانی<span class="cs-check">✓</span></div>
-            </div>
-          </div>
+          <label for="bizType">🏷️ نوع / حوزه کسب‌وکار <span class="req">*</span></label>
+          <input type="text" id="bizType" placeholder="مثلاً: فروشگاه پوشاک، کلینیک زیبایی، آموزشگاه..." required>
         </div>
       </div>
 
@@ -1222,6 +1232,7 @@ function startQuiz(){
   const name = $("uName").value.trim();
   const phone = normalizePhone($("uPhone").value);
   const bName = $("bizName").value.trim();
+  const bType = $("bizType").value.trim();
   const err = $("introError");
   err.classList.add("hidden");
 
@@ -1237,10 +1248,15 @@ function startQuiz(){
     err.textContent = "لطفاً نام کسب‌وکار خود را وارد کنید.";
     err.classList.remove("hidden"); $("bizName").focus(); return;
   }
+  if(bType.length < 2){
+    err.textContent = "لطفاً نوع یا حوزه کسب‌وکار خود را وارد کنید.";
+    err.classList.remove("hidden"); $("bizType").focus(); return;
+  }
 
   userName = name;
   userPhone = phone;
   bizName = bName;
+  bizType = bType;
   save();
   tryStartMusic();
 
@@ -1777,13 +1793,7 @@ $("instaLinkSuccess").addEventListener("click", ()=> trackActivity("کلیک ر�
 if(userName) $("uName").value = userName;
 if(userPhone) $("uPhone").value = userPhone;
 if(bizName) $("bizName").value = bizName;
-if(bizType){
-  document.querySelectorAll(".cs-option").forEach(o=>{
-    const on = o.dataset.value === bizType;
-    o.classList.toggle("sel", on);
-    if(on) $("bizTypeLabel").textContent = bizType;
-  });
-}
+if(bizType && bizType !== "محصول فیزیکی") $("bizType").value = bizType;
 </script>
 </body>
 </html>
