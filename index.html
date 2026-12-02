@@ -724,40 +724,34 @@
       <audio id="voiceAudio" preload="metadata"></audio>
     </div>
 
-    <!-- ============ فرم درخواست مشاوره ============ -->
+    <!-- ============ بخش ثبت نام در همایش تفکر در حرکت ============ -->
     <div class="card" id="consultCard">
-      <h2>📞 درخواست مشاوره تخصصی</h2>
+      <h2>🎯 ثبت نام در همایش تفکر در حرکت</h2>
       <div class="urgency-banner hidden" id="urgencyBanner">
         <span>⏳</span>
-        <span id="urgencyTextEl">ظرفیت مشاوره رایگان امروز محدود است — اولویت با درخواست‌های ثبت‌شده</span>
+        <span id="urgencyTextEl">ظرفیت ثبت‌نام همایش تفکر در حرکت محدود است — اولویت با ثبت‌نام‌های زودتر</span>
       </div>
-      <p class="muted">نتیجه‌ی عارضه‌یابی شما آماده است. برای دریافت مشاوره‌ی تخصصی و برنامه‌ی رفع گلوگاه‌ها، درخواست خود را ثبت کنید تا کارشناسان <b style="color:var(--gold2)">آکادمی کسب و کار شهمیر حبیبی</b> با شما تماس بگیرند.</p>
-      <div class="chips">
-        <span class="chip">نام: <b id="chipName">—</b></span>
-        <span class="chip">شماره تماس: <b id="chipPhone" dir="ltr">—</b></span>
-        <span class="chip">کسب‌وکار: <b id="chipBiz">—</b></span>
-        <span class="chip">امتیاز سلامت فروش: <b id="chipScore">—</b></span>
-        <span class="chip">گلوگاه اصلی: <b id="chipBottleneck">—</b></span>
+      <p class="muted">نتیجه‌ی عارضه‌یابی شما آماده است. برای رفع ریشه‌ای گلوگاه‌های فروش کسب‌وکارتان، در <b style="color:var(--gold2)">همایش تفکر در حرکت</b> آکادمی کسب و کار شهمیر حبیبی شرکت کنید.</p>
+
+      <div class="video-wrap hidden" id="courseVideoWrap">
+        <video id="courseVideo" controls playsinline preload="metadata"></video>
+        <div class="video-cap">
+          <b id="courseVideoTitle">معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی</b>
+          <span class="muted" style="font-size:12.5px">آکادمی کسب و کار شهمیر حبیبی</span>
+        </div>
       </div>
+
       <form id="consultForm" onsubmit="return submitConsult(event)" novalidate>
-        <div class="field">
-          <label>⏰ بازه زمانی مناسب برای تماس</label>
-          <div class="time-slots" id="timeSlots">
-            <div class="t-slot sel" data-val="صبح (۱۰ تا ۱۳)" onclick="pickTimeSlot(this)">🌅 صبح (۱۰ تا ۱۳)</div>
-            <div class="t-slot" data-val="عصر (۱۴ تا ۱۸)" onclick="pickTimeSlot(this)">☀️ عصر (۱۴ تا ۱۸)</div>
-            <div class="t-slot" data-val="شب (۱۸ تا ۲۱)" onclick="pickTimeSlot(this)">🌙 شب (۱۸ تا ۲۱)</div>
-          </div>
-        </div>
-        <div class="field">
-          <label for="cNote">توضیحات تکمیلی (اختیاری)</label>
-          <input type="text" id="cNote" placeholder="اگر نکته‌ی خاصی هست بنویسید...">
-        </div>
         <p class="form-error hidden" id="formError"></p>
         <div style="margin-top:18px">
-          <button type="submit" class="btn btn-gold btn-block" id="submitBtn">ثبت درخواست مشاوره ✓</button>
+          <button type="submit" class="btn btn-gold btn-block" id="submitBtn">ثبت نام در همایش تفکر در حرکت ✓</button>
         </div>
-        <p class="muted" style="font-size:12px; text-align:center; margin-top:10px">اطلاعات شما نزد آکادمی کسب و کار شهمیر حبیبی محفوظ است و فقط برای تماس مشاوره استفاده می‌شود.</p>
       </form>
+
+      <div class="hidden" id="seminarPhoneBox" style="margin-top:16px; text-align:center; padding:12px; border-radius:12px; background:rgba(212,175,55,.07); border:1px solid rgba(212,175,55,.28)">
+        <span class="muted" style="font-size:13.5px; display:block; margin-bottom:4px">برای کسب اطلاعات بیشتر و هماهنگی تماس بگیرید:</span>
+        <a id="seminarPhoneLink" href="tel:" dir="ltr" style="color:var(--gold2); font-size:18px; font-weight:900; text-decoration:none; letter-spacing:1px"></a>
+      </div>
     </div>
 
     <!-- ============ لینک اینستاگرام زیر درخواست مشاوره ============ -->
@@ -777,7 +771,7 @@
     </div>
   </section>
 
-  <!-- ============ صفحه موفقیت ثبت مشاوره + ویدیوی دوره ============ -->
+  <!-- ============ صفحه موفقیت ثبت نام همایش ============ -->
   <section id="successScreen" class="hidden fade">
     <div class="card">
       <div class="success-box">
@@ -785,16 +779,8 @@
           <circle class="ck-circle" cx="42" cy="42" r="38" fill="none" stroke="#d4af37" stroke-width="4"/>
           <path class="ck-mark" d="M26 43 L38 55 L60 30" fill="none" stroke="#f0d98c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <h2>درخواست مشاوره شما با موفقیت ثبت شد!</h2>
-        <p class="muted" style="max-width:560px; margin:0 auto">کارشناسان <b style="color:var(--gold2)">آکادمی کسب و کار شهمیر حبیبی</b> به‌زودی با شما تماس می‌گیرند. نتیجه‌ی عارضه‌یابی شما به همراه درخواست‌تان ثبت شده است.</p>
-      </div>
-
-      <div class="video-wrap hidden" id="courseVideoWrap">
-        <video id="courseVideo" controls playsinline preload="metadata"></video>
-        <div class="video-cap">
-          <b id="courseVideoTitle">معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی</b>
-          <span class="muted" style="font-size:12.5px">آکادمی کسب و کار شهمیر حبیبی</span>
-        </div>
+        <h2>ثبت‌نام شما در همایش تفکر در حرکت با موفقیت انجام شد!</h2>
+        <p class="muted" style="max-width:560px; margin:0 auto">کارشناسان <b style="color:var(--gold2)">آکادمی کسب و کار شهمیر حبیبی</b> به‌زودی برای هماهنگی حضور شما در همایش تماس می‌گیرند.</p>
       </div>
 
       <div class="insta-box hidden" id="instaBoxSuccess">
@@ -968,10 +954,16 @@ let lastOverall = 0, lastBottleneck = "";
 let currentRecordId = null;
 let appSettings = {};
 
-function pickTimeSlot(el){
-  document.querySelectorAll("#timeSlots .t-slot").forEach(s => s.classList.remove("sel"));
-  el.classList.add("sel");
-  selectedCallTime = el.dataset.val;
+function normalizePhone(raw){
+  let s = String(raw || '')
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[\s\-()]/g, '');
+  if(s.startsWith('+98')) s = '0' + s.slice(3);
+  else if(s.startsWith('0098')) s = '0' + s.slice(4);
+  else if(s.startsWith('98') && s.length === 12) s = '0' + s.slice(2);
+  else if(/^9\d{9}$/.test(s)) s = '0' + s;
+  return s;
 }
 
 const $ = id => document.getElementById(id);
@@ -1090,8 +1082,16 @@ async function loadSettings(){
       }
       if(appSettings.videoUrl){
         $("courseVideo").src = appSettings.videoUrl;
-        $("courseVideoTitle").textContent = appSettings.videoTitle || "معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی";
+        $("courseVideoTitle").textContent = appSettings.videoTitle || "معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی";
         $("courseVideoWrap").classList.remove("hidden");
+      }
+      if(appSettings.seminarPhone){
+        const ph = appSettings.seminarPhone.trim();
+        $("seminarPhoneLink").textContent = ph;
+        $("seminarPhoneLink").href = "tel:" + normalizePhone(ph);
+        $("seminarPhoneBox").classList.remove("hidden");
+      } else {
+        $("seminarPhoneBox").classList.add("hidden");
       }
       if(appSettings.showUrgency){
         $("urgencyTextEl").textContent = appSettings.urgencyText || "ظرفیت مشاوره رایگان امروز محدود است — اولویت با درخواست‌های ثبت‌شده";
@@ -1220,7 +1220,7 @@ function showStageLoader(stageIdx, onDone){
 /* ================= شروع ================= */
 function startQuiz(){
   const name = $("uName").value.trim();
-  const phone = $("uPhone").value.replace(/[\s\-()]/g,'');
+  const phone = normalizePhone($("uPhone").value);
   const bName = $("bizName").value.trim();
   const err = $("introError");
   err.classList.add("hidden");
@@ -1521,13 +1521,6 @@ function showResults(){
     </div>`;
   }).join("");
 
-  // خلاصه برای فرم مشاوره
-  $("chipName").textContent = userName;
-  $("chipPhone").textContent = userPhone;
-  $("chipBiz").textContent = bizName;
-  $("chipScore").textContent = overall + " از ۱۰۰";
-  $("chipBottleneck").textContent = lastBottleneck;
-
   drawRadar(scores);
   goldConfetti();
   saveDiagnosisStats();
@@ -1691,15 +1684,14 @@ function goldConfetti(){
   })(t0);
 }
 
-/* ================= ثبت درخواست مشاوره ================= */
+/* ================= ثبت نام در همایش تفکر در حرکت ================= */
 async function submitConsult(e){
   e.preventDefault();
-  const note = $("cNote").value.trim();
   const err = $("formError");
   err.classList.add("hidden");
 
   const btn = $("submitBtn");
-  btn.disabled = true; btn.textContent = "در حال ثبت...";
+  btn.disabled = true; btn.textContent = "در حال ثبت‌نام...";
   try{
     const r = await fetch("/api/consultation", {
       method:"POST",
@@ -1710,9 +1702,8 @@ async function submitConsult(e){
         phone: userPhone,
         bizName,
         bizType,
-        callTime: selectedCallTime,
         channels: selectedChannels,
-        note,
+        note: "",
         score: lastOverall,
         bottleneck: lastBottleneck
       })
@@ -1720,20 +1711,21 @@ async function submitConsult(e){
     const j = await r.json();
     if(j.ok){
       const va = $("voiceAudio"); if(va && !va.paused) va.pause();
+      const vid = $("courseVideo"); if(vid && !vid.paused) vid.pause();
       const bg = $("bgMusic"); if(bg && !bg.paused){ bg.pause(); $("musicFab").classList.remove("playing"); $("musicFabLabel").textContent = "پخش موزیک"; }
       $("resultScreen").classList.add("hidden");
       $("successScreen").classList.remove("hidden");
       window.scrollTo({top:0, behavior:"smooth"});
-      btn.disabled = false; btn.textContent = "ثبت درخواست مشاوره ✓";
+      btn.disabled = false; btn.textContent = "ثبت نام در همایش تفکر در حرکت ✓";
     } else {
-      err.textContent = j.error || "خطا در ثبت درخواست. لطفاً دوباره تلاش کنید.";
+      err.textContent = j.error || "خطا در ثبت‌نام. لطفاً دوباره تلاش کنید.";
       err.classList.remove("hidden");
-      btn.disabled = false; btn.textContent = "ثبت درخواست مشاوره ✓";
+      btn.disabled = false; btn.textContent = "ثبت نام در همایش تفکر در حرکت ✓";
     }
   }catch(ex){
     err.textContent = "ارتباط با سرور برقرار نشد. لطفاً صفحه را از طریق آدرس سرور باز کنید.";
     err.classList.remove("hidden");
-    btn.disabled = false; btn.textContent = "ثبت درخواست مشاوره ✓";
+    btn.disabled = false; btn.textContent = "ثبت نام در همایش تفکر در حرکت ✓";
   }
   return false;
 }

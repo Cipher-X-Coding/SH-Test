@@ -345,6 +345,18 @@
       <p class="form-ok hidden" id="setOk"></p>
       <p class="form-error hidden" id="setErr"></p>
 
+      <!-- نوار پیشرفت زنده آپلود فایل -->
+      <div class="card hidden" id="uploadProgressBox" style="margin-top:12px; padding:14px 16px; border-color:rgba(212,175,55,.45)">
+        <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:700; margin-bottom:8px">
+          <span id="upLabel" style="color:var(--gold2)">⏳ در حال آپلود فایل...</span>
+          <span id="upPct" style="color:var(--gold2)" dir="ltr">0%</span>
+        </div>
+        <div style="height:10px; background:#222226; border-radius:999px; overflow:hidden">
+          <div id="upFill" style="height:100%; width:0%; background:linear-gradient(90deg,var(--gold-dark),var(--gold2)); border-radius:999px; transition:width .15s linear"></div>
+        </div>
+        <div id="upSize" class="muted" style="font-size:12px; margin-top:6px; text-align:left" dir="ltr"></div>
+      </div>
+
       <div class="acc-list">
         <!-- ۱. لوگو -->
         <div class="acc-item" id="acc-logo">
@@ -423,18 +435,18 @@
           </div>
         </div>
 
-        <!-- ۴. ویدیوی دوره -->
+        <!-- ۴. ویدیو و شماره تماس همایش تفکر در حرکت -->
         <div class="acc-item" id="acc-video">
           <button type="button" class="acc-head" onclick="toggleAcc('acc-video')">
-            <span>🎬 ویدیوی دوره (بعد از ثبت مشاوره)</span>
+            <span>🎬 ویدیو و شماره تماس همایش تفکر در حرکت</span>
             <span class="acc-chev">▾</span>
           </button>
           <div class="acc-body">
-            <p class="muted" style="margin-top:10px">بعد از ثبت موفق درخواست مشاوره، این ویدیو در صفحه موفقیت نمایش داده می‌شود.</p>
+            <p class="muted" style="margin-top:10px">این ویدیو در بخش ثبت‌نام همایش تفکر در حرکت (انتهای گزارش) نمایش داده می‌شود و شماره تماس زیر دکمه ثبت‌نام قرار می‌گیرد.</p>
             <div class="media-box">
-              <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" style="display:none" onchange="uploadMedia('video', this)">
+              <input type="file" id="videoFile" accept="video/*" style="display:none" onchange="uploadMedia('video', this)">
               <div class="media-row">
-                <button class="btn btn-gold btn-sm" onclick="$('videoFile').click()">📤 آپلود ویدیوی دوره (MP4)</button>
+                <button class="btn btn-gold btn-sm" onclick="$('videoFile').click()">📤 آپلود ویدیوی همایش (MP4/MOV/WEBM)</button>
                 <button class="btn btn-danger btn-sm hidden" id="clearVideoBtn" onclick="resetMedia('clearVideo')">🗑️ حذف ویدیو</button>
               </div>
               <video id="videoPreview" class="preview-video hidden" controls></video>
@@ -442,10 +454,14 @@
             </div>
             <div class="field">
               <label for="setVideoTitle">عنوان ویدیو</label>
-              <input type="text" id="setVideoTitle" placeholder="معرفی دوره جامع آکادمی کسب و کار شهمیر حبیبی">
+              <input type="text" id="setVideoTitle" placeholder="معرفی همایش تفکر در حرکت — آکادمی کسب و کار شهمیر حبیبی">
+            </div>
+            <div class="field">
+              <label for="setSeminarPhone">شماره تماس زیر دکمه ثبت‌نام همایش</label>
+              <input type="tel" id="setSeminarPhone" dir="ltr" style="text-align:left" placeholder="مثلاً: 09123456789 یا 021-88888888">
             </div>
             <div style="margin-top:12px; text-align:left">
-              <button class="btn btn-gold btn-sm" onclick="saveTextSettings()">💾 ذخیره عنوان ویدیو</button>
+              <button class="btn btn-gold btn-sm" onclick="saveTextSettings()">💾 ذخیره عنوان و شماره تماس همایش</button>
             </div>
           </div>
         </div>
@@ -869,6 +885,7 @@ function applySettingsUI(s){
   $("setVoiceDesc").value = s.voiceDesc || "";
   $("setInstaUrl").value = s.instagramUrl || "";
   $("setVideoTitle").value = s.videoTitle || "";
+  $("setSeminarPhone").value = s.seminarPhone || "";
   $("setShowUrgency").checked = !!s.showUrgency;
   $("setUrgencyText").value = s.urgencyText || "";
 
@@ -925,6 +942,7 @@ async function saveTextSettings(){
         voiceDesc: $("setVoiceDesc").value,
         instagramUrl: $("setInstaUrl").value,
         videoTitle: $("setVideoTitle").value,
+        seminarPhone: $("setSeminarPhone").value,
         showUrgency: $("setShowUrgency").checked,
         urgencyText: $("setUrgencyText").value
       })
@@ -948,18 +966,56 @@ async function resetMedia(flag){
   }catch(ex){ showSetMsg("", "خطا در ارتباط با سرور."); }
 }
 
-async function uploadBlob(type, blob, ext){
-  showSetMsg("⏳ در حال آپلود فایل... لطفاً صبر کنید.", "");
-  try{
-    const r = await api(`/api/admin/upload?type=${encodeURIComponent(type)}&ext=${encodeURIComponent(ext)}`, {
-      method:"POST",
-      headers:{"Content-Type":"application/octet-stream"},
-      body: blob
-    });
-    const j = await r.json();
-    if(j.ok){ applySettingsUI(j.settings); showSetMsg("✅ فایل با موفقیت آپلود و ذخیره شد.", ""); }
-    else showSetMsg("", j.error || "خطا در آپلود فایل.");
-  }catch(ex){ showSetMsg("", "خطا در آپلود فایل."); }
+function uploadBlob(type, blob, ext){
+  showSetMsg("", "");
+  const box = $("uploadProgressBox");
+  const fill = $("upFill"), pctEl = $("upPct"), lbl = $("upLabel"), szEl = $("upSize");
+  box.classList.remove("hidden");
+  fill.style.width = "0%";
+  pctEl.textContent = "0%";
+  lbl.textContent = "⏳ در حال آپلود فایل...";
+  szEl.textContent = "";
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", `/api/admin/upload?type=${encodeURIComponent(type)}&ext=${encodeURIComponent(ext)}`, true);
+  xhr.withCredentials = true;
+  const t = getToken();
+  if(t) xhr.setRequestHeader("X-Admin-Token", t);
+  xhr.setRequestHeader("Content-Type", "application/octet-stream");
+
+  xhr.upload.onprogress = (e) => {
+    if(e.lengthComputable){
+      const p = Math.round((e.loaded / e.total) * 100);
+      fill.style.width = p + "%";
+      pctEl.textContent = p + "%";
+      const mbLoaded = (e.loaded / (1024*1024)).toFixed(1);
+      const mbTotal = (e.total / (1024*1024)).toFixed(1);
+      szEl.textContent = `${mbLoaded} MB / ${mbTotal} MB`;
+      if(p >= 100) lbl.textContent = "⚙️ در حال ذخیره روی سرور...";
+    }
+  };
+
+  xhr.onload = () => {
+    box.classList.add("hidden");
+    try{
+      const j = JSON.parse(xhr.responseText || "{}");
+      if(xhr.status >= 200 && xhr.status < 300 && j.ok){
+        applySettingsUI(j.settings);
+        showSetMsg("✅ فایل با موفقیت آپلود و ذخیره شد.", "");
+      } else {
+        showSetMsg("", j.error || `خطا در آپلود فایل (کد ${xhr.status}).`);
+      }
+    }catch(ex){
+      showSetMsg("", `پاسخ نامعتبر از سرور (کد ${xhr.status}).`);
+    }
+  };
+
+  xhr.onerror = () => {
+    box.classList.add("hidden");
+    showSetMsg("", "خطای شبکه هنگام آپلود فایل. اتصال اینترنت یا سرور را بررسی کنید.");
+  };
+
+  xhr.send(blob);
 }
 
 function uploadMedia(type, input){
